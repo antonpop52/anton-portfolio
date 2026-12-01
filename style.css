@@ -104,7 +104,7 @@ html:has(body.motion-paused){scroll-behavior:auto}
 .marquee-track {
   display: flex;
   width: max-content;
-  animation: marquee 26s linear infinite;
+  animation: marquee 86s linear infinite;
 }
 .marquee-group {
   display: flex;
@@ -164,7 +164,7 @@ html:has(body.motion-paused){scroll-behavior:auto}
     align-self: flex-start;
   }
   .marquee-track {
-    animation-duration: 18s;
+    animation-duration: 59s;
   }
 }
 @media (prefers-reduced-motion: reduce) {
