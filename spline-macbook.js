@@ -6,6 +6,10 @@ if(host){
   try{
    const {Application}=await import('https://unpkg.com/@splinetool/runtime@2.0.225/build/runtime.js');
    const app=new Application(canvas);await app.load('https://prod.spline.design/w75W47oCmL7I3fVe/scene.splinecode');app.setBackgroundColor('#ffffff');
+   const mobile = matchMedia('(max-width: 640px)');
+   const fitModel = () => app.setZoom(mobile.matches ? 0.32 : 1);
+   fitModel();
+   mobile.addEventListener('change', fitModel);
    host.dataset.spline='loaded';canvas.dataset.objects=app.getAllObjects().map(o=>o.name).join('|');fallback?.remove();
    const model=app.getAllObjects().find(o=>o.name==='Macbook Pro M1 Max 14 Inch');const angle=model?.rotation.y;let frame=0;
    const rotate=time=>{if(model&&typeof angle==='number')model.rotation.y=angle+Math.sin(time*.0003)*.35;frame=requestAnimationFrame(rotate)};
