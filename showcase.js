@@ -7,10 +7,16 @@
   const intro = [...run.querySelectorAll('.showcase-intro span')];
   const cards = [...run.querySelectorAll('.case-card')];
   const still = matchMedia('(prefers-reduced-motion: reduce), (max-height: 500px)');
-  const panelCount = cards.length * 2;
-  const slicesPerPanel = 5;
-  const panelAngle = 2 * Math.PI / panelCount;
-  const sliceAngle = panelAngle / slicesPerPanel;
+  const slicesPerPanel = 7;
+  // Projected x/y and camera depth for the entrance, close pass, and exit.
+  const pathPoints = [
+    [-0.28, 1.20, -0.43], [0.02, 0.99, -0.43], [0.26, 0.81, -0.43],
+    [0.52, 0.72, -0.41], [0.80, 0.73, -0.39], [0.89, 0.68, -0.13],
+    [0.86, 0.65, 0.16], [0.71, 0.59, 0.34], [0.50, 0.50, 0.38],
+    [0.28, 0.40, 0.32], [0.13, 0.31, 0.19], [0.10, 0.25, -0.10],
+    [0.20, 0.26, -0.36], [0.45, 0.25, -0.43], [0.70, 0.16, -0.45],
+    [0.92, 0.00, -0.44], [1.30, -0.24, -0.42],
+  ];
   const clamp = value => Math.min(1, Math.max(0, value));
   const ease = value => {
     const t = clamp(value);
@@ -27,20 +33,20 @@
   let near = false;
   let geometry;
   let ribbon;
-  let orbit;
+  let ribbonPath;
   const slices = [];
 
   function buildRibbon() {
     ribbon = document.createElement('div');
     ribbon.className = 'showcase-ribbon';
     ribbon.setAttribute('aria-hidden', 'true');
-    orbit = document.createElement('div');
-    orbit.className = 'showcase-orbit';
-    ribbon.append(orbit);
+    ribbonPath = document.createElement('div');
+    ribbonPath.className = 'showcase-path';
+    ribbon.append(ribbonPath);
     stage.append(ribbon);
 
-    for (let panel = 0; panel < panelCount; panel++) {
-      const cover = cards[panel % cards.length].querySelector('.case-cover');
+    for (let panel = 0; panel < cards.length; panel++) {
+      const cover = cards[panel].querySelector('.case-cover');
       for (let segment = 0; segment < slicesPerPanel; segment++) {
         const slice = document.createElement('div');
         slice.className = 'ribbon-slice';
@@ -50,43 +56,118 @@
           const art = cover.cloneNode(true);
           const image = art.querySelector('img');
           if (image) image.loading = 'eager';
-          const index = side === 'front' ? segment : slicesPerPanel - 1 - segment;
+          const index = side === 'front' ? slicesPerPanel - 1 - segment : segment;
           art.style.left = `${index * -100}%`;
           face.append(art);
           slice.append(face);
         }
-        const angle = panel * panelAngle + (segment - (slicesPerPanel - 1) / 2) * sliceAngle;
-        slices.push({ slice, angle });
-        orbit.append(slice);
+        slices.push(slice);
+        ribbonPath.append(slice);
       }
     }
   }
 
+  function sampleCurve(points) {
+    const samples = [{ coordinates: points[0], distance: 0 }];
+    let distance = 0;
+    for (let index = 0; index < points.length - 1; index++) {
+      const a = points[Math.max(0, index - 1)];
+      const b = points[index];
+      const c = points[index + 1];
+      const d = points[Math.min(index + 2, points.length - 1)];
+      for (let step = 1; step <= 16; step++) {
+        const t = step / 16;
+        const coordinates = b.map((value, axis) => {
+          const before = a[axis];
+          const after = c[axis];
+          const next = d[axis];
+          return 0.5 * (2 * value
+            + (after - before) * t
+            + (2 * before - 5 * value + 4 * after - next) * t ** 2
+            + (3 * value - before - 3 * after + next) * t ** 3);
+        });
+        const prior = samples[samples.length - 1].coordinates;
+        distance += Math.hypot(...coordinates.map((value, axis) => value - prior[axis]));
+        samples.push({ coordinates, distance });
+      }
+    }
+    return { samples, length: distance };
+  }
+
+  function atDistance(curve, distance) {
+    const { samples } = curve;
+    let low = 0;
+    let high = samples.length - 1;
+    while (high - low > 1) {
+      const middle = (low + high) >> 1;
+      if (samples[middle].distance < distance) low = middle;
+      else high = middle;
+    }
+    const a = samples[low];
+    const b = samples[high];
+    const fraction = clamp((distance - a.distance) / (b.distance - a.distance));
+    return a.coordinates.map((value, axis) => mix(value, b.coordinates[axis], fraction));
+  }
+
   function measure() {
     const width = stage.clientWidth;
+    const height = stage.clientHeight;
     const mobile = width <= 640;
+    const perspective = width * (mobile ? 1.14 : 1.05);
+    const panelWidth = width * (mobile ? 0.28 : 0.185);
+    const facetWidth = panelWidth / slicesPerPanel;
+    const path = pathPoints.map(([x, y, depth]) => {
+      const z = depth * width;
+      const projection = (perspective - z) / perspective;
+      const centerY = mobile ? 0.5 + (y - 0.5) * 0.82 : y;
+      return [(x - 0.5) * width * projection, (centerY - 0.5) * height * projection, z];
+    });
     geometry = {
       width,
-      height: stage.clientHeight,
+      height,
       travel: run.offsetHeight - stage.offsetHeight,
-      mobile,
+      facetWidth,
+      curve: sampleCurve(path),
     };
     if (!ribbon) return;
-    const radius = width * (mobile ? 0.48 : 0.37);
-    const sliceWidth = 2 * radius * Math.tan(sliceAngle / 2);
-    ribbon.style.setProperty('--facet-width', `${sliceWidth}px`);
-    ribbon.style.setProperty('--panel-width', `${sliceWidth * slicesPerPanel}px`);
-    ribbon.style.setProperty('--panel-height', `${sliceWidth * slicesPerPanel / 1.57}px`);
-    ribbon.style.perspective = `${width * (mobile ? 1.25 : 0.94)}px`;
-    for (const { slice, angle } of slices) {
-      const x = radius * Math.sin(angle);
-      const z = radius * Math.cos(angle);
-      slice.style.transform = `translate3d(${x}px, 0, ${z}px) rotateY(${angle}rad)`;
+    ribbon.style.perspective = `${perspective}px`;
+    ribbon.style.setProperty('--facet-width', `${facetWidth}px`);
+    ribbon.style.setProperty('--panel-width', `${panelWidth}px`);
+    ribbon.style.setProperty('--panel-height', `${panelWidth / 1.52}px`);
+  }
+
+  function paintRibbon(progress) {
+    if (!ribbon) return;
+    const active = progress > 0.115 && progress < 0.667;
+    ribbon.style.visibility = active ? 'visible' : 'hidden';
+    ribbon.style.opacity = active ? '1' : '0';
+    if (!active) return;
+    const { curve, facetWidth } = geometry;
+    const sweep = clamp((progress - 0.115) / 0.552);
+    // Advancing the head frees the tail to follow the same open spline.
+    const head = (curve.length + facetWidth * slices.length) * (sweep + 0.055 * Math.sin(sweep * Math.PI));
+    for (const [index, slice] of slices.entries()) {
+      const end = head - index * facetWidth;
+      const start = end - facetWidth;
+      if (start < 0 || end > curve.length) {
+        slice.style.visibility = 'hidden';
+        continue;
+      }
+      const a = atDistance(curve, start);
+      const b = atDistance(curve, end);
+      const delta = b.map((value, axis) => (value - a[axis]) / facetWidth);
+      const horizontal = Math.hypot(delta[0], delta[2]) || 1;
+      // Keep each strip vertical in world space while following the depth and slope of the path.
+      const normalX = -delta[2] / horizontal;
+      const normalZ = delta[0] / horizontal;
+      const center = a.map((value, axis) => (value + b[axis]) / 2);
+      slice.style.visibility = 'visible';
+      slice.style.transform = `matrix3d(${delta[0]},${delta[1]},${delta[2]},0,0,1,0,0,${normalX},0,${normalZ},0,${center[0]},${center[1]},${center[2]},1)`;
     }
   }
 
   function paint(progress) {
-    const { width, height, mobile } = geometry;
+    const { width, height } = geometry;
     const headingIn = ease(progress / 0.22);
     const headingOut = ease((progress - 0.27) / 0.39);
     intro.forEach((word, index) => {
@@ -96,24 +177,10 @@
       word.style.opacity = (0.48 + 0.52 * headingIn) * (1 - ease((progress - 0.51) / 0.17));
     });
 
-    if (ribbon) {
-      const sweep = clamp((progress - 0.115) / 0.53);
-      // The rear arc enters first, then the front strip levels out across the title.
-      const rise = (mobile ? 0.61 : 0.65)
-        - 0.73 * ease((sweep - 0.12) / 0.35)
-        - 0.63 * ease((sweep - 0.52) / 0.48);
-      const x = width * mix(-0.15, 0.20, sweep);
-      const y = height * rise;
-      const spin = 2.12 - sweep * 5.85;
-      const roll = mix(5, 16, ease(sweep / 0.30));
-      const pitch = -30 + 26 * ease((sweep - 0.24) / 0.17) - 23 * ease((sweep - 0.60) / 0.29);
-      orbit.style.transform = `translate3d(${x}px, ${y}px, 0) rotateZ(${roll}deg) rotateX(${pitch}deg) rotateY(${spin}rad)`;
-      ribbon.style.opacity = ease((progress - 0.11) / 0.07) * (1 - ease((progress - 0.55) / 0.119));
-      ribbon.style.visibility = progress > 0.11 && progress < 0.67 ? 'visible' : 'hidden';
-    }
+    paintRibbon(progress);
 
     cards.forEach((card, index) => {
-      const start = 0.58 + index * 0.045;
+      const start = 0.574 + index * 0.044;
       const landing = ease((progress - start) / 0.19);
       if (landing === 1) {
         if (card.hasAttribute('style')) card.removeAttribute('style');
@@ -138,7 +205,7 @@
     previousTime = time;
     const outsideStage = top > 0 || top < -geometry.travel - 0.17 * geometry.height;
     if (current === null || outsideStage) current = target;
-    else current = mix(current, target, 1 - Math.exp(-elapsed / 87));
+    else current = mix(current, target, 1 - Math.exp(-elapsed / 105));
     if (Math.abs(current - target) < 0.0007) current = target;
     paint(current);
     if (current !== target) requestFrame();
