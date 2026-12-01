@@ -24,15 +24,4 @@
  coarse.addEventListener('change',start);
  reduced.addEventListener('change',()=>{cancelAnimationFrame(frame);frame=0;x=y=vx=vy=0;letters.forEach(g=>g.style.removeProperty('transform'));start()});
  start();
- if(reduced.matches)return;
- const splash=document.createElement('div');splash.className='outline-intro';splash.setAttribute('aria-hidden','true');
- const wrap=document.createElement('div');wrap.className='outline-intro-words';
- title.querySelectorAll('.pixel-line svg').forEach((source,i)=>{
-  const svg=source.cloneNode(true);svg.querySelectorAll('defs').forEach(e=>e.remove());svg.querySelectorAll('[filter]').forEach(e=>e.removeAttribute('filter'));svg.querySelectorAll('g').forEach(e=>{e.removeAttribute('style');e.classList.remove('pixel-letter')});
-  const ns='http://www.w3.org/2000/svg';const defs=document.createElementNS(ns,'defs');defs.innerHTML=`<filter id="intro-edge-${i}" x="-2%" y="-5%" width="104%" height="110%"><feMorphology in="SourceAlpha" operator="erode" radius=".055" result="inside"/><feComposite in="SourceGraphic" in2="inside" operator="out"/></filter>`;
-  const shape=document.createElementNS(ns,'g');[...svg.children].forEach(e=>shape.append(e));shape.setAttribute('filter',`url(#intro-edge-${i})`);svg.append(defs,shape);wrap.append(svg);
- });
- splash.append(wrap);document.body.append(splash);
- let closing=false;const close=()=>{if(closing)return;closing=true;splash.classList.add('leaving');setTimeout(()=>splash.remove(),700);window.removeEventListener('keydown',close)};
- splash.addEventListener('pointerdown',close);window.addEventListener('keydown',close);setTimeout(close,1550);
 })();
