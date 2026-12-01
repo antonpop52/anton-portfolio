@@ -123,7 +123,7 @@
   padding: 0 clamp(18px, 11vw, 180px);
   pointer-events: none;
   color: var(--paper);
-  font-size: clamp(40px, 8.2vw, 130px);
+  font-size: clamp(40px, 6.6vw, 112px);
   line-height: .96;
   letter-spacing: -.075em;
   white-space: nowrap;
@@ -152,4 +152,54 @@
     font-size: clamp(36px, 10.1vw, 67px);
     padding-inline: var(--pad);
   }
+}
+
+.showcase-ribbon {
+  display: none;
+}
+.is-scrubbed .showcase-ribbon {
+  position: absolute;
+  inset: 0;
+  display: block;
+  z-index: 1;
+  pointer-events: none;
+  visibility: hidden;
+  perspective-origin: center;
+}
+.showcase-orbit {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform-style: preserve-3d;
+}
+.ribbon-slice {
+  position: absolute;
+  top: calc(var(--panel-height) / -2);
+  left: calc(var(--facet-width) / -2);
+  width: var(--facet-width);
+  height: var(--panel-height);
+  transform-style: preserve-3d;
+}
+.ribbon-face {
+  position: absolute;
+  inset: 0 -.36px;
+  overflow: hidden;
+  backface-visibility: hidden;
+}
+.ribbon-face-front {
+  transform: translateZ(.15px);
+}
+.ribbon-face-back {
+  transform: rotateY(180deg) translateZ(.15px);
+}
+.ribbon-face .case-cover {
+  position: absolute;
+  top: 0;
+  width: var(--panel-width);
+  height: 100%;
+  padding: 0;
+  aspect-ratio: auto;
+}
+.ribbon-face .case-cover-placeholder {
+  font-size: clamp(9px, 1.95vw, 29px);
 }
