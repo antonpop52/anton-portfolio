@@ -192,16 +192,34 @@ html:has(body.motion-paused){scroll-behavior:auto}
   .about-portrait { width: 100%; max-width: 420px; }
 }
 
-/* The first screen follows its content instead of leaving an empty viewport. */
+/* A typographic cover: pixel headline, editorial quote and service links. */
+body { font-family: 'Golos Text', Arial, sans-serif; }
 .hero { min-height: 0; padding-bottom: clamp(48px, 6vw, 88px); }
-.hero-bottom { display: flex; flex-direction: column; align-items: flex-start; gap: 28px; margin-top: 24px; }
-.hero-bottom > p { max-width: 29ch; }
-.hero-offer { max-width: 650px; }
-.hero-offer h2 { font-size: clamp(23px, 2.2vw, 32px); line-height: 1.25; font-weight: 400; letter-spacing: -.025em; }
-.hero-bottom .hero-offer p { max-width: 53ch; margin-top: 14px; font-size: clamp(17px, 1.35vw, 20px); line-height: 1.5; }
-.hero-bottom .text-link { align-self: flex-start; }
+.hero-bottom { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 30px 6vw; margin-top: 24px; }
+.hero-bottom .hero-quote { max-width: 29ch; font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-size: clamp(28px, 3vw, 46px); line-height: 1.18; letter-spacing: -.035em; text-wrap: pretty; }
+.hero-services { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; width: 100%; max-width: none; align-self: stretch; }
+.hero-services .hero-service { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; min-width: 0; min-height: 100px; padding: 22px 18px; border: 1.5px solid var(--ink); background: var(--ink); color: var(--paper); font-size: clamp(16px, 1.45vw, 23px); font-weight: 500; line-height: 1.25; transition: background-color 200ms ease, color 200ms ease; }
+.hero-service > span:first-child { overflow-wrap: anywhere; }
+.hero-services .hero-service::after { content: none; }
+.service-arrow { flex: none; font-size: 1.15em; line-height: 1; }
+.hero-services .hero-service:active, .hero-services .hero-service:focus-visible { background: var(--paper); color: var(--ink); }
+@media (hover: hover) { .hero-services .hero-service:hover { background: var(--paper); color: var(--ink); } }
+.hero-bottom .text-link { grid-column: 1; justify-self: start; align-self: start; }
+.service-mode:focus { outline: none; }
+.service-mode:focus-visible { outline: 2px solid currentColor; outline-offset: 10px; }
+@media (max-width: 1000px) {
+  .hero-bottom { grid-template-columns: 1fr; gap: 28px; }
+  .hero-services { max-width: 650px; }
+}
 @media (max-width: 640px) {
   .hero { min-height: 0; padding-bottom: 48px; }
-  .hero-bottom { gap: 26px; }
-  .hero-offer h2 { font-size: clamp(21px, 5.7vw, 27px); }
+  .hero-bottom { gap: 28px; }
+  .hero-bottom .hero-quote { font-size: clamp(27px, 7.4vw, 35px); max-width: 27ch; }
+  .hero-services { gap: 10px; }
+  .hero-services .hero-service { min-height: 92px; padding: 17px 12px; gap: 6px; font-size: clamp(14px, 3.9vw, 20px); }
+}
+
+@media (max-width: 640px) {
+  .hero-services .hero-service { position: relative; min-height: 100px; padding: 40px 10px 15px; align-items: flex-end; }
+  .hero-services .service-arrow { position: absolute; top: 14px; right: 12px; }
 }

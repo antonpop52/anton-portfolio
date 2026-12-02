@@ -41,9 +41,9 @@ if (section?.querySelector('.services-run')) {
       ctx.fillStyle = color;
       ctx.fillRect(x, y, w, h);
     };
-    const type = (text, x, y, size, color, weight = 400) => {
+    const type = (text, x, y, size, color, weight = 400, family = 'Arial, sans-serif') => {
       ctx.fillStyle = color;
-      ctx.font = `${weight} ${size}px Arial, sans-serif`;
+      ctx.font = `${weight} ${size}px ${family}`;
       ctx.fillText(text, x, y);
     };
     const sample = () => screen.toDataURL('image/png');
@@ -66,17 +66,20 @@ if (section?.querySelector('.services-run')) {
 
     for (let step = 0; step < 3; step++) sources[`automation-${step}`] = automation(step);
 
-    // Illustrative assistant conversation, rather than a client screenshot.
+    // Larger, short lines stay readable when mapped onto the laptop display.
+    const assistantType = (text, x, y, size, color, weight = 400) =>
+      type(text, x, y, size, color, weight, '"Golos Text", Arial, sans-serif');
     fill('#f3f3f1', 0, 0, width, height);
-    type('ИИ-ассистент компании', 46, 65, 36, '#1b1b1b', 700);
-    type('Пример работы с базой знаний', 46, 105, 23, '#555');
-    fill('#1b1b1b', 250, 150, 660, 78);
-    type('Какие условия доставки?', 278, 200, 30, '#fff');
-    fill('#fff', 46, 258, 810, 150);
-    type('По материалам компании:', 72, 302, 26, '#555');
-    type('Доставка занимает 2–3 рабочих дня.', 72, 350, 30, '#1b1b1b');
-    fill('#a3ff00', 46, 446, 810, 94);
-    type('Агент → создаёт заявку в CRM', 72, 504, 31, '#1b1b1b', 700);
+    assistantType('ИИ-ассистент', 46, 74, 56, '#1b1b1b', 600);
+    assistantType('Пример · база знаний компании', 48, 120, 30, '#555');
+    fill('#1b1b1b', 180, 155, 730, 90);
+    assistantType('Как работает доставка?', 210, 214, 42, '#fff', 500);
+    fill('#fff', 46, 275, 864, 145);
+    assistantType('По материалам компании:', 72, 320, 30, '#555');
+    assistantType('Доставка — 2–3 рабочих дня.', 72, 378, 42, '#1b1b1b', 500);
+    fill('#a3ff00', 46, 449, 864, 115);
+    assistantType('ИИ-агент', 72, 489, 29, '#303d22', 500);
+    assistantType('Заявка создана в CRM', 72, 538, 42, '#1b1b1b', 600);
     sources.assistant = sample();
 
     const chat = new Image();
@@ -382,5 +385,32 @@ if (section?.querySelector('.services-run')) {
   window.addEventListener('resize', requestFrame, { passive: true });
   document.addEventListener('visibilitychange', requestFrame);
   still.addEventListener('change', syncMotion);
+  const servicePositions = [0.15, 0.36, 0.59, 0.82];
+  function openService(index) {
+    if (still.matches || !modes[index]) return;
+    const value = servicePositions[index];
+    const travel = run.offsetHeight - stage.offsetHeight;
+    turn = null;
+    progress = value;
+    selectMode(index);
+    window.scrollTo({ top: window.scrollY + run.getBoundingClientRect().top + travel * value, behavior: 'instant' });
+    paint(value, performance.now());
+    modes[index].focus({ preventScroll: true });
+    requestFrame();
+  }
+  document.querySelectorAll('[data-service-mode]').forEach(link => {
+    link.addEventListener('click', event => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || still.matches) return;
+      event.preventDefault();
+      history.pushState(null, '', link.hash);
+      openService(Number(link.dataset.serviceMode));
+    });
+  });
+  function openServiceHash() {
+    const index = modes.findIndex(card => `#${card.id}` === location.hash);
+    if (index >= 0) openService(index);
+  }
+  window.addEventListener('hashchange', openServiceHash);
   syncMotion();
+  requestAnimationFrame(openServiceHash);
 }
