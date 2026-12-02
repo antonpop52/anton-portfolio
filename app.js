@@ -11,15 +11,6 @@ document.querySelectorAll('[data-pixel]').forEach(el=>{
  svg.setAttribute('viewBox',`0 0 ${x-1} 7`);el.replaceChildren(svg);
 });
 const reveals=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');reveals.unobserve(e.target)}}),{threshold:.1});document.querySelectorAll('.reveal').forEach(e=>reveals.observe(e));
-const serviceRows = document.querySelectorAll('.service-row');
-for (const row of serviceRows) {
- row.addEventListener('pointerenter', () => {
-  for (const serviceRow of serviceRows) serviceRow.classList.toggle('active', serviceRow === row);
- });
-}
-document.querySelector('.service-list').addEventListener('pointerleave', () => {
- for (const row of serviceRows) row.classList.remove('active');
-});
 function updateMotion() {
  document.body.classList.toggle('motion-paused', reducedMotion.matches);
 }
