@@ -6,6 +6,7 @@ if (section?.querySelector('.services-run')) {
   const visual = section.querySelector('.services-visual');
   const preview = section.querySelector('.services-screen-preview');
   const modes = [...section.querySelectorAll('.service-mode')];
+  const mobileLayout = matchMedia('(max-width: 720px)');
   const still = matchMedia('(prefers-reduced-motion: reduce), (max-height: 490px)');
   const clamps = value => Math.max(0, Math.min(1, value));
   const ease = value => {
@@ -33,7 +34,8 @@ if (section?.querySelector('.services-run')) {
     screen.height = 800;
     const ctx = screen.getContext('2d');
     ctx.scale(screen.width / width, screen.height / height);
-    const sources = { website: preview.src, bot: 'assets/service-telegram-booking.png' };
+    // Telegram screenshot published by Skillbox Media in its BotTap walkthrough.
+    const sources = { website: preview.src, bot: 'assets/service-telegram.jpg' };
     const fill = (color, x, y, w, h) => {
       ctx.fillStyle = color;
       ctx.fillRect(x, y, w, h);
@@ -63,22 +65,14 @@ if (section?.querySelector('.services-run')) {
 
     for (let step = 0; step < 3; step++) sources[`automation-${step}`] = automation(step);
 
-    // Published Telegram booking flow: https://online-media.ru/portfolio/chat-bot-salon/
-    Promise.all(['assets/service-telegram-calendar.png', sources.bot].map(async (url) => {
-      const screenshot = new Image();
-      screenshot.src = url;
-      await screenshot.decode();
-      return screenshot;
-    })).then(([calendar, booking]) => {
-      fill('#17212b', 0, 0, width, height);
-      const calendarWidth = 580 * calendar.width / calendar.height;
-      const bookingWidth = 560 * booking.width / booking.height;
-      const left = (width - calendarWidth - bookingWidth - 18) / 2;
-      ctx.drawImage(calendar, left, 10, calendarWidth, 580);
-      ctx.drawImage(booking, left + calendarWidth + 18, 20, bookingWidth, 560);
-      sources.bot = sample();
-      if (activeMode === 1) setPreview(1, 0);
-    }).catch(error => console.warn('Telegram screenshots unavailable:', error.message));
+    const chat = new Image();
+    chat.src = sources.bot;
+    chat.decode().then(() => {
+      // Frame the booking prompt and date buttons more tightly on narrow displays.
+      ctx.drawImage(chat, 0, 384, 768, 480, 0, 0, width, height);
+      sources.botMobile = sample();
+      if (mobileLayout.matches && activeMode === 1) setPreview(1, 0);
+    }).catch(error => console.warn('Telegram close-up unavailable:', error.message));
 
     return sources;
   }
@@ -91,28 +85,61 @@ if (section?.querySelector('.services-run')) {
       await renderer.texture.updateTexture(source);
       renderer.texture.texture.repeat = [1, 1];
       currentTexture = source;
+      requestFrame();
     } catch (error) {
-      console.warn('MacBook screen preview unavailable:', error.message);
-      renderer.resize.disconnect();
-      renderer.app.dispose();
-      renderer.canvas.remove();
+      currentTexture = null;
       visual.dataset.spline = 'unavailable';
-      renderer = null;
+      console.warn('MacBook screen preview unavailable:', error.message);
     } finally {
       changingTexture = false;
     }
-    if (renderer && currentTexture !== wantedTexture) applyTexture();
+    if (wantedTexture !== source) applyTexture();
   }
 
   function setPreview(mode, step) {
     if (!previewSources) previewSources = screenSamples();
     const key = mode === 0 ? 'website' : mode === 1 ? 'bot' : `automation-${step}`;
-    const source = previewSources[key];
+    const source = mode === 1 && mobileLayout.matches
+      ? previewSources.botMobile ?? previewSources.bot
+      : previewSources[key];
     if (source !== wantedTexture) {
       wantedTexture = source;
       preview.src = source;
       applyTexture();
     }
+  }
+
+  function boundsOf(laptop) {
+    const corners = [];
+    laptop.updateWorldMatrix(true, true);
+    laptop.traverse(mesh => {
+      if (!mesh.geometry?.attributes.position) return;
+      mesh.geometry.computeBoundingBox();
+      const { min, max } = mesh.geometry.boundingBox;
+      if (!Number.isFinite(min.x)) return;
+      for (const x of [min.x, max.x]) {
+        for (const y of [min.y, max.y]) {
+          for (const z of [min.z, max.z]) {
+            const point = mesh.position.clone().set(x, y, z);
+            corners.push(laptop.worldToLocal(mesh.localToWorld(point)));
+          }
+        }
+      }
+    });
+    if (!corners.length) throw new Error('MacBook geometry not found');
+    return corners;
+  }
+
+  function setLaptopAngle(yaw) {
+    const { laptop, camera, pivot, depth, mobile, model } = renderer;
+    model.rotation.x = mobile ? -2.72 : -2.55;
+    model.rotation.y = yaw;
+    model.rotation.z = Math.PI;
+    laptop.rotation.order = 'YXZ';
+    const offset = pivot.clone().multiply(laptop.scale).applyQuaternion(laptop.quaternion);
+    model.position.x = camera.position.x - offset.x;
+    model.position.y = camera.position.y - offset.y;
+    model.position.z = depth - offset.z;
   }
 
   async function loadModel() {
@@ -123,43 +150,94 @@ if (section?.querySelector('.services-run')) {
     visual.append(canvas);
     let app;
     try {
-      // This runtime supports updating the image layer in the supplied scene.
-      const { Application } = await import('https://unpkg.com/@splinetool/runtime@1.12.52/build/runtime.js');
-      app = new Application(canvas);
-      await app.load('https://prod.spline.design/w75W47oCmL7I3fVe/scene.splinecode');
+      const [runtime, response] = await Promise.all([
+        import('https://unpkg.com/@splinetool/runtime@1.12.52/build/runtime.js'),
+        fetch('https://prod.spline.design/w75W47oCmL7I3fVe/scene.splinecode'),
+      ]);
+      if (!response.ok) throw new Error('MacBook scene could not load');
+      app = new runtime.Application(canvas, { renderMode: 'manual' });
+      await app.start(await response.arrayBuffer(), { interactive: false });
       app.setBackgroundColor('#ffffff');
-      const model = app.findObjectByName('Macbook Pro M1 Max 14 Inch');
-      const texture = app.getAllObjects().filter(object => object.name === 'screen')
+      const objects = app.getAllObjects();
+      const model = objects.find(object => object.name === 'Macbook Pro M1 Max 14 Inch');
+      const texture = objects.filter(object => object.name === 'screen')
         .flatMap(object => object.material?.layers ?? []).find(layer => layer.type === 'texture');
-      if (!model || !texture) throw new Error('MacBook screen not found');
+      // The pinned runtime exposes projections and mesh bounds on the native scene.
+      const camera = app._scene.activeCamera;
+      const laptop = app._scene.getObjectByProperty('uuid', model?.uuid);
+      if (!laptop || !texture || !camera.isOrthographicCamera) throw new Error('MacBook scene changed');
+
+      // Neutralise the shell and lighting without grading the display texture.
+      objects.find(object => object.name === 'Rectangle' &&
+        object.material?.layers?.some(layer => layer.type === 'gradient'))?.hide();
+      for (const object of objects) {
+        if (object.name.includes('Light')) object.color = '#ffffff';
+        if (object.name === 'screen') continue;
+        const color = object.material?.layers?.find(layer => layer.type === 'color')?.color;
+        if (!color) continue;
+        const gray = (color.r + color.g + color.b) / 3;
+        object.color = gray > 0.5 ? '#909296' : gray > 0.15 ? '#62656b' : gray > 0.08 ? '#3d3f43' : '#17191b';
+      }
+
+      const corners = boundsOf(laptop);
+      const pivot = laptop.position.clone();
+      const centerAxis = axis => (Math.min(...corners.map(p => p[axis])) + Math.max(...corners.map(p => p[axis]))) / 2;
+      pivot.set(centerAxis('x'), centerAxis('y'), centerAxis('z'));
+      const depth = laptop.position.z;
+      renderer = { app, canvas, laptop, model, texture, camera, pivot, depth, mobile: false, lost: false };
       const fit = () => {
         const { clientWidth: width, clientHeight: height } = visual;
-        const mobile = window.innerWidth <= 720;
-        if (width && height) app.setZoom(Math.min(width * (mobile ? 0.91 : 0.93) / 720, height * 0.86 / 650));
+        if (!width || !height) return;
+        renderer.mobile = mobileLayout.matches;
+        app._renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        app.setSize(width, height);
+        // Keep a reserve at the bottom of the canvas for the separate CSS shadow.
+        camera.left = -width / 2;
+        camera.right = width / 2;
+        camera.top = height / 2;
+        camera.bottom = -height / 2;
+        setLaptopAngle(0);
+        const offsets = corners.map(point => point.clone().sub(pivot).multiply(laptop.scale).applyQuaternion(laptop.quaternion));
+        const frontWidth = Math.max(...offsets.map(point => Math.abs(point.x))) * 2;
+        const halfHeight = Math.max(...offsets.map(point => Math.abs(point.y)));
+        renderer.frame = {
+          width,
+          height,
+          offsets,
+          halfHeight,
+          // A closer frontal view can still pull back just enough during the turn.
+          zoom: Math.min(width * .86 / frontWidth, (height - 150) / (2 * halfHeight)),
+        };
+        requestFrame();
       };
-      fit();
       const resize = new ResizeObserver(fit);
       resize.observe(visual);
+      renderer.resize = resize;
+      canvas.addEventListener('rendered', () => {
+        if (currentTexture && !renderer.lost) visual.dataset.spline = 'loaded';
+      });
+      canvas.addEventListener('webglcontextlost', event => {
+        event.preventDefault();
+        renderer.lost = true;
+        visual.dataset.spline = 'unavailable';
+      });
+      canvas.addEventListener('webglcontextrestored', () => {
+        renderer.lost = false;
+        currentTexture = null;
+        fit();
+        applyTexture();
+      });
+      fit();
       if (!wantedTexture) setPreview(Math.max(0, activeMode), 0);
-      renderer = { app, canvas, model, texture, base: -0.10, resize };
       await applyTexture();
-      if (renderer) {
-        visual.dataset.spline = 'loaded';
-        syncPlayback();
-        requestFrame();
-      }
     } catch (error) {
+      renderer?.resize?.disconnect();
+      renderer = null;
       app?.dispose();
       canvas.remove();
       visual.dataset.spline = 'unavailable';
       console.warn('MacBook scene unavailable:', error.message);
     }
-  }
-
-  function syncPlayback() {
-    if (!renderer) return;
-    if (visible && !document.hidden && !still.matches) renderer.app.play();
-    else renderer.app.stop();
   }
 
   function paint(value) {
@@ -170,10 +248,9 @@ if (section?.querySelector('.services-run')) {
     const curtain = ease((value - 0.952) / 0.048);
     const phases = [1 - turns[0], turns[0] * (1 - turns[1]), turns[1]];
     const slides = [-turns[0], 1 - turns[0] - turns[1], 1 - turns[1]];
-    stage.style.setProperty('--service-model-x', `${leave * 53}vw`);
-    stage.style.setProperty('--service-model-y', `${(1 - enter) * 34 - leave * 52}px`);
-    stage.style.setProperty('--service-model-scale', `${0.89 + enter * 0.11 - leave * 0.32}`);
-    stage.style.setProperty('--service-model-opacity', `${1 - leave}`);
+    stage.style.setProperty('--service-model-x', `${leave * 12}vw`);
+    stage.style.setProperty('--service-model-y', `${(1 - enter) * 22 - leave * 32}px`);
+    stage.style.setProperty('--service-model-scale', `${0.97 + enter * 0.03 - leave * 0.12}`);
     stage.style.setProperty('--service-curtain', `${(1 - curtain) * 100}%`);
     modes.forEach((card, index) => {
       card.style.setProperty('--service-copy-opacity', `${ease((phases[index] - 0.23) / 0.77) * (1 - leave)}`);
@@ -186,9 +263,18 @@ if (section?.querySelector('.services-run')) {
         card.inert = index !== mode;
       });
     }
-    if (renderer) {
-      const smallSwing = Math.sin(value * Math.PI * 2.4) * 0.05;
-      renderer.model.rotation.y = renderer.base + (turns[0] + turns[1]) * 2 * Math.PI + smallSwing;
+    if (renderer?.frame && !renderer.lost) {
+      const yaw = (turns[0] + turns[1]) * 2 * Math.PI + (renderer.mobile ? 0 : -0.07);
+      setLaptopAngle(yaw);
+      const { camera, frame: { width, height, offsets, halfHeight, zoom } } = renderer;
+      const cosine = Math.cos(yaw);
+      const sine = Math.sin(yaw);
+      const halfWidth = offsets.reduce((max, point) => Math.max(max, Math.abs(point.x * cosine + point.z * sine)), 0);
+      camera.zoom = Math.min(zoom, width * .96 / (2 * halfWidth));
+      camera.updateProjectionMatrix();
+      visual.style.setProperty('--service-shadow-top', `${height / 2 + halfHeight * camera.zoom + 27}px`);
+      visual.style.setProperty('--service-shadow-width', `${width * (.6 + .25 * Math.abs(cosine))}px`);
+      renderer.app.requestRender();
     }
     const automationStep = value >= 0.79 ? 2 : value >= 0.71 ? 1 : 0;
     if (visible) setPreview(mode, automationStep);
@@ -229,21 +315,16 @@ if (section?.querySelector('.services-run')) {
       if (visible) loadModel();
       render(performance.now());
     }
-    syncPlayback();
   }
 
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     if (visible) loadModel();
-    syncPlayback();
     requestFrame();
   }, { rootMargin: '24% 0px' }).observe(section);
   window.addEventListener('scroll', requestFrame, { passive: true });
   window.addEventListener('resize', requestFrame, { passive: true });
-  document.addEventListener('visibilitychange', () => {
-    syncPlayback();
-    requestFrame();
-  });
+  document.addEventListener('visibilitychange', requestFrame);
   still.addEventListener('change', syncMotion);
   syncMotion();
 }
