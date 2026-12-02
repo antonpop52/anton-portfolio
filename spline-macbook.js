@@ -22,9 +22,12 @@ if (host) {
       const baseAngle = model.rotation.y;
       const mobile = matchMedia('(max-width: 640px)');
       const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-      const fit = () => app.setZoom(mobile.matches ? 0.45 : 0.9);
+      const fit = () => {
+        const zoom = mobile.matches ? Math.min(0.31, 0.28 * host.clientWidth / 343) : 0.9;
+        app.setZoom(zoom);
+      };
       fit();
-      mobile.addEventListener('change', fit);
+      new ResizeObserver(fit).observe(host);
 
       let visible = false;
       let frame = 0;
