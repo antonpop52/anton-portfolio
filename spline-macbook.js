@@ -6,22 +6,18 @@ if (section?.querySelector('.services-run')) {
   const visual = section.querySelector('.services-visual');
   const preview = section.querySelector('.services-screen-preview');
   const modes = [...section.querySelectorAll('.service-mode')];
-  const switches = [...section.querySelectorAll('.service-switcher button')];
-  const booking = section.querySelector('.service-demo-action');
   const still = matchMedia('(prefers-reduced-motion: reduce), (max-height: 490px)');
   const clamps = value => Math.max(0, Math.min(1, value));
   const ease = value => {
     const t = clamps(value);
     return t * t * (3 - 2 * t);
   };
-  const transitions = [[0.21, 0.39], [0.50, 0.69]];
-  const stops = [0.12, 0.445, 0.77];
+  const transitions = [[0.23, 0.37], [0.49, 0.63]];
   let visible = false;
   let frame = 0;
   let progress = null;
   let previousTime = 0;
   let activeMode = -1;
-  let booked = false;
   let loadStarted = false;
   let previewSources;
   let renderer;
@@ -31,10 +27,13 @@ if (section?.querySelector('.services-run')) {
 
   function screenSamples() {
     const screen = document.createElement('canvas');
-    const width = screen.width = 960;
-    const height = screen.height = 600;
+    const width = 960;
+    const height = 600;
+    screen.width = 1280;
+    screen.height = 800;
     const ctx = screen.getContext('2d');
-    const sources = { website: preview.src };
+    ctx.scale(screen.width / width, screen.height / height);
+    const sources = { website: preview.src, bot: 'assets/service-telegram-booking.png' };
     const fill = (color, x, y, w, h) => {
       ctx.fillStyle = color;
       ctx.fillRect(x, y, w, h);
@@ -45,25 +44,6 @@ if (section?.querySelector('.services-run')) {
       ctx.fillText(text, x, y);
     };
     const sample = () => screen.toDataURL('image/png');
-
-    function bookingChat(confirmed) {
-      fill('#ddeaf1', 0, 0, width, height);
-      fill('#fcfeff', 0, 120, width, 78);
-      fill('#2480b6', 46, 137, 45, 45);
-      type('Б', 57, 170, 29, '#fff', 700);
-      type('Бот для записи', 111, 172, 37, '#182b37', 700);
-      fill('#fff', 46, 214, 650, 73);
-      type('Когда вам удобно прийти?', 68, 261, 38, '#182b37');
-      fill('#2282b7', 46, 306, 274, 64);
-      fill('#c4dbe8', 340, 306, 258, 64);
-      type('Сегодня, 18:00', 63, 348, 30, '#fff', 700);
-      type('Завтра, 12:00', 357, 348, 30, '#182b37');
-      if (confirmed) {
-        fill('#237a56', 46, 391, 650, 71);
-        type('Запись подтверждена', 69, 439, 37, '#fff', 700);
-      }
-      return sample();
-    }
 
     function automation(step) {
       fill('#20231e', 0, 0, width, height);
@@ -81,9 +61,25 @@ if (section?.querySelector('.services-run')) {
       return sample();
     }
 
-    sources.bot = bookingChat(false);
-    sources.booked = bookingChat(true);
     for (let step = 0; step < 3; step++) sources[`automation-${step}`] = automation(step);
+
+    // Published Telegram booking flow: https://online-media.ru/portfolio/chat-bot-salon/
+    Promise.all(['assets/service-telegram-calendar.png', sources.bot].map(async (url) => {
+      const screenshot = new Image();
+      screenshot.src = url;
+      await screenshot.decode();
+      return screenshot;
+    })).then(([calendar, booking]) => {
+      fill('#17212b', 0, 0, width, height);
+      const calendarWidth = 580 * calendar.width / calendar.height;
+      const bookingWidth = 560 * booking.width / booking.height;
+      const left = (width - calendarWidth - bookingWidth - 18) / 2;
+      ctx.drawImage(calendar, left, 10, calendarWidth, 580);
+      ctx.drawImage(booking, left + calendarWidth + 18, 20, bookingWidth, 560);
+      sources.bot = sample();
+      if (activeMode === 1) setPreview(1, 0);
+    }).catch(error => console.warn('Telegram screenshots unavailable:', error.message));
+
     return sources;
   }
 
@@ -93,6 +89,7 @@ if (section?.querySelector('.services-run')) {
     const source = wantedTexture;
     try {
       await renderer.texture.updateTexture(source);
+      renderer.texture.texture.repeat = [1, 1];
       currentTexture = source;
     } catch (error) {
       console.warn('MacBook screen preview unavailable:', error.message);
@@ -109,7 +106,7 @@ if (section?.querySelector('.services-run')) {
 
   function setPreview(mode, step) {
     if (!previewSources) previewSources = screenSamples();
-    const key = mode === 0 ? 'website' : mode === 1 ? (booked ? 'booked' : 'bot') : `automation-${step}`;
+    const key = mode === 0 ? 'website' : mode === 1 ? 'bot' : `automation-${step}`;
     const source = previewSources[key];
     if (source !== wantedTexture) {
       wantedTexture = source;
@@ -137,13 +134,14 @@ if (section?.querySelector('.services-run')) {
       if (!model || !texture) throw new Error('MacBook screen not found');
       const fit = () => {
         const { clientWidth: width, clientHeight: height } = visual;
-        if (width && height) app.setZoom(Math.min(width * 0.78 / 740, height * 0.72 / 665));
+        const mobile = window.innerWidth <= 720;
+        if (width && height) app.setZoom(Math.min(width * (mobile ? 0.91 : 0.93) / 720, height * 0.86 / 650));
       };
       fit();
       const resize = new ResizeObserver(fit);
       resize.observe(visual);
       if (!wantedTexture) setPreview(Math.max(0, activeMode), 0);
-      renderer = { app, canvas, model, texture, base: model.rotation.y, resize };
+      renderer = { app, canvas, model, texture, base: -0.10, resize };
       await applyTexture();
       if (renderer) {
         visual.dataset.spline = 'loaded';
@@ -167,9 +165,9 @@ if (section?.querySelector('.services-run')) {
   function paint(value) {
     const turns = transitions.map(([start, end]) => ease((value - start) / (end - start)));
     const mode = turns[1] >= 0.5 ? 2 : turns[0] >= 0.5 ? 1 : 0;
-    const leave = ease((value - 0.865) / 0.12);
+    const leave = ease((value - 0.934) / 0.062);
     const enter = ease(value / 0.115);
-    const curtain = ease((value - 0.924) / 0.076);
+    const curtain = ease((value - 0.952) / 0.048);
     const phases = [1 - turns[0], turns[0] * (1 - turns[1]), turns[1]];
     const slides = [-turns[0], 1 - turns[0] - turns[1], 1 - turns[1]];
     stage.style.setProperty('--service-model-x', `${leave * 53}vw`);
@@ -179,7 +177,7 @@ if (section?.querySelector('.services-run')) {
     stage.style.setProperty('--service-curtain', `${(1 - curtain) * 100}%`);
     modes.forEach((card, index) => {
       card.style.setProperty('--service-copy-opacity', `${ease((phases[index] - 0.23) / 0.77) * (1 - leave)}`);
-      card.style.setProperty('--service-shift', `${slides[index] * 44 - leave * 36}px`);
+      card.style.setProperty('--service-shift', `${slides[index] * 28 - leave * 22}px`);
     });
     if (mode !== activeMode) {
       activeMode = mode;
@@ -187,13 +185,12 @@ if (section?.querySelector('.services-run')) {
         card.toggleAttribute('data-current', index === mode);
         card.inert = index !== mode;
       });
-      switches.forEach((button, index) => button.setAttribute('aria-pressed', String(index === mode)));
     }
     if (renderer) {
-      const smallSwing = Math.sin(value * Math.PI * 2.4) * 0.16;
+      const smallSwing = Math.sin(value * Math.PI * 2.4) * 0.05;
       renderer.model.rotation.y = renderer.base + (turns[0] + turns[1]) * 2 * Math.PI + smallSwing;
     }
-    const automationStep = value >= 0.81 ? 2 : value >= 0.745 ? 1 : 0;
+    const automationStep = value >= 0.79 ? 2 : value >= 0.71 ? 1 : 0;
     if (visible) setPreview(mode, automationStep);
   }
 
@@ -207,7 +204,7 @@ if (section?.querySelector('.services-run')) {
     const elapsed = previousTime ? Math.min(time - previousTime, 50) : 16;
     previousTime = time;
     if (progress === null || top > 0 || top < -distance - stage.clientHeight * 0.14) progress = target;
-    else progress += (target - progress) * (1 - Math.exp(-elapsed / 85));
+    else progress += (target - progress) * (1 - Math.exp(-elapsed / 115));
     if (Math.abs(progress - target) < 0.0007) progress = target;
     paint(progress);
     if (progress !== target) requestFrame();
@@ -248,15 +245,5 @@ if (section?.querySelector('.services-run')) {
     requestFrame();
   });
   still.addEventListener('change', syncMotion);
-  switches.forEach((button, index) => button.addEventListener('click', () => {
-    const start = scrollY + run.getBoundingClientRect().top;
-    window.scrollTo({ top: start + (run.offsetHeight - stage.offsetHeight) * stops[index], behavior: 'smooth' });
-  }));
-  booking.addEventListener('click', () => {
-    booked = !booked;
-    booking.setAttribute('aria-pressed', String(booked));
-    booking.textContent = booked ? 'Запись подтверждена · начать заново' : 'Попробовать запись';
-    setPreview(1, 0);
-  });
   syncMotion();
 }
