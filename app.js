@@ -10,7 +10,14 @@ document.querySelectorAll('[data-pixel]').forEach(el=>{
  chars.forEach((ch,i)=>{const matrix=glyphs[ch]||glyphs['?'];const g=document.createElementNS(ns,'g');g.setAttribute('class','pixel-letter');g.style.setProperty('--i',String(i));matrix.forEach((row,y)=>{let start=-1;for(let j=0;j<=row.length;j++){if(row[j]==='1'&&start<0)start=j;if(row[j]!=='1'&&start>=0){const r=document.createElementNS(ns,'rect');r.setAttribute('x',String(x+start));r.setAttribute('y',String(y));r.setAttribute('width',String(j-start));r.setAttribute('height','1');r.setAttribute('fill','currentColor');g.append(r);start=-1;}}});svg.append(g);x+=matrix[0].length+1;});
  svg.setAttribute('viewBox',`0 0 ${x-1} 7`);el.replaceChildren(svg);
 });
-const reveals=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');reveals.unobserve(e.target)}}),{threshold:.1});document.querySelectorAll('.reveal').forEach(e=>reveals.observe(e));
+if ('IntersectionObserver' in window) {
+ const reveals=new IntersectionObserver(entries=>entries.forEach(e=>{
+  if(e.isIntersecting){e.target.classList.add('visible');reveals.unobserve(e.target)}
+ }),{threshold:0,rootMargin:'0px 0px -8% 0px'});
+ document.querySelectorAll('.reveal').forEach(e=>reveals.observe(e));
+} else {
+ document.querySelectorAll('.reveal').forEach(e=>e.classList.add('visible'));
+}
 function updateMotion() {
  document.body.classList.toggle('motion-paused', reducedMotion.matches);
 }
