@@ -66,6 +66,19 @@ if (section?.querySelector('.services-run')) {
 
     for (let step = 0; step < 3; step++) sources[`automation-${step}`] = automation(step);
 
+    // Illustrative assistant conversation, rather than a client screenshot.
+    fill('#f3f3f1', 0, 0, width, height);
+    type('ИИ-ассистент компании', 46, 65, 36, '#1b1b1b', 700);
+    type('Пример работы с базой знаний', 46, 105, 23, '#555');
+    fill('#1b1b1b', 250, 150, 660, 78);
+    type('Какие условия доставки?', 278, 200, 30, '#fff');
+    fill('#fff', 46, 258, 810, 150);
+    type('По материалам компании:', 72, 302, 26, '#555');
+    type('Доставка занимает 2–3 рабочих дня.', 72, 350, 30, '#1b1b1b');
+    fill('#a3ff00', 46, 446, 810, 94);
+    type('Агент → создаёт заявку в CRM', 72, 504, 31, '#1b1b1b', 700);
+    sources.assistant = sample();
+
     const chat = new Image();
     chat.src = sources.bot;
     chat.decode().then(() => {
@@ -100,7 +113,7 @@ if (section?.querySelector('.services-run')) {
 
   function setPreview(mode, step) {
     if (!previewSources) previewSources = screenSamples();
-    const key = mode === 0 ? 'website' : mode === 1 ? 'bot' : `automation-${step}`;
+    const key = mode === 0 ? 'website' : mode === 1 ? 'bot' : mode === 2 ? `automation-${step}` : 'assistant';
     const source = mode === 1 && mobileLayout.matches
       ? previewSources.botMobile ?? previewSources.bot
       : previewSources[key];
@@ -269,7 +282,7 @@ if (section?.querySelector('.services-run')) {
     });
   }
 
-  const modeAt = value => value >= 0.56 ? 2 : value >= 0.30 ? 1 : 0;
+  const modeAt = value => value >= 0.72 ? 3 : value >= 0.47 ? 2 : value >= 0.26 ? 1 : 0;
 
   function paint(value, time) {
     const nextMode = modeAt(value);
@@ -312,7 +325,7 @@ if (section?.querySelector('.services-run')) {
       visual.style.setProperty('--service-shadow-width', `${width * (.6 + .25 * Math.abs(cosine))}px`);
       renderer.app.requestRender();
     }
-    const automationStep = value >= 0.79 ? 2 : value >= 0.71 ? 1 : 0;
+    const automationStep = value >= 0.63 ? 2 : value >= 0.55 ? 1 : 0;
     if (visible) setPreview(activeMode, automationStep);
   }
 

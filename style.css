@@ -191,3 +191,17 @@ html:has(body.motion-paused){scroll-behavior:auto}
   .intro-bottom .about-lead { font-size: 27px; }
   .about-portrait { width: 100%; max-width: 420px; }
 }
+
+/* The first screen follows its content instead of leaving an empty viewport. */
+.hero { min-height: 0; padding-bottom: clamp(48px, 6vw, 88px); }
+.hero-bottom { display: flex; flex-direction: column; align-items: flex-start; gap: 28px; margin-top: 24px; }
+.hero-bottom > p { max-width: 29ch; }
+.hero-offer { max-width: 650px; }
+.hero-offer h2 { font-size: clamp(23px, 2.2vw, 32px); line-height: 1.25; font-weight: 400; letter-spacing: -.025em; }
+.hero-bottom .hero-offer p { max-width: 53ch; margin-top: 14px; font-size: clamp(17px, 1.35vw, 20px); line-height: 1.5; }
+.hero-bottom .text-link { align-self: flex-start; }
+@media (max-width: 640px) {
+  .hero { min-height: 0; padding-bottom: 48px; }
+  .hero-bottom { gap: 26px; }
+  .hero-offer h2 { font-size: clamp(21px, 5.7vw, 27px); }
+}
