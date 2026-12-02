@@ -7,7 +7,8 @@
   const intro = [...run.querySelectorAll('.showcase-intro span')];
   const cards = [...run.querySelectorAll('.case-card')];
   const still = matchMedia('(prefers-reduced-motion: reduce), (max-height: 500px)');
-  const slicesPerPanel = 7;
+  const mobile = matchMedia('(max-width: 640px)');
+  const slicesPerPanel = () => mobile.matches ? 1 : 7;
   // Projected x/y and camera depth for the entrance, close pass, and exit.
   const pathPoints = [
     [-0.28, 1.20, -0.43], [0.02, 0.99, -0.43], [0.26, 0.81, -0.43],
@@ -37,6 +38,9 @@
   const slices = [];
 
   function buildRibbon() {
+    ribbon?.remove();
+    slices.length = 0;
+    const facets = slicesPerPanel();
     ribbon = document.createElement('div');
     ribbon.className = 'showcase-ribbon';
     ribbon.setAttribute('aria-hidden', 'true');
@@ -47,7 +51,7 @@
 
     for (let panel = 0; panel < cards.length; panel++) {
       const cover = cards[panel].querySelector('.case-cover');
-      for (let segment = 0; segment < slicesPerPanel; segment++) {
+      for (let segment = 0; segment < facets; segment++) {
         const slice = document.createElement('div');
         slice.className = 'ribbon-slice';
         for (const side of ['front', 'back']) {
@@ -56,7 +60,7 @@
           const art = cover.cloneNode(true);
           const image = art.querySelector('img');
           if (image) image.loading = 'eager';
-          const index = side === 'front' ? slicesPerPanel - 1 - segment : segment;
+          const index = side === 'front' ? facets - 1 - segment : segment;
           art.style.left = `${index * -100}%`;
           face.append(art);
           slice.append(face);
@@ -105,21 +109,21 @@
     }
     const a = samples[low];
     const b = samples[high];
-    const fraction = clamp((distance - a.distance) / (b.distance - a.distance));
+    const fraction = (distance - a.distance) / (b.distance - a.distance);
     return a.coordinates.map((value, axis) => mix(value, b.coordinates[axis], fraction));
   }
 
   function measure() {
     const width = stage.clientWidth;
     const height = stage.clientHeight;
-    const mobile = width <= 640;
-    const perspective = width * (mobile ? 1.14 : 1.05);
-    const panelWidth = width * (mobile ? 0.28 : 0.185);
-    const facetWidth = panelWidth / slicesPerPanel;
+    const compact = mobile.matches;
+    const perspective = width * (compact ? 1.28 : 1.05);
+    const panelWidth = width * (compact ? 0.30 : 0.185);
+    const facetWidth = panelWidth / slicesPerPanel();
     const path = pathPoints.map(([x, y, depth]) => {
-      const z = depth * width;
+      const z = depth * width * (compact ? .67 : 1);
       const projection = (perspective - z) / perspective;
-      const centerY = mobile ? 0.5 + (y - 0.5) * 0.82 : y;
+      const centerY = compact ? 0.5 + (y - 0.5) * 0.82 : y;
       return [(x - 0.5) * width * projection, (centerY - 0.5) * height * projection, z];
     });
     geometry = {
@@ -140,7 +144,9 @@
     if (!ribbon) return;
     const active = progress > 0.115 && progress < 0.667;
     ribbon.style.visibility = active ? 'visible' : 'hidden';
-    ribbon.style.opacity = active ? '1' : '0';
+    ribbon.style.opacity = active
+      ? String(mobile.matches ? ease((progress - 0.115) / 0.07) * (1 - ease((progress - 0.57) / 0.097)) : 1)
+      : '0';
     if (!active) return;
     const { curve, facetWidth } = geometry;
     const sweep = clamp((progress - 0.115) / 0.552);
@@ -149,7 +155,7 @@
     for (const [index, slice] of slices.entries()) {
       const end = head - index * facetWidth;
       const start = end - facetWidth;
-      if (start < 0 || end > curve.length) {
+      if (end <= 0 || start >= curve.length || (!mobile.matches && (start < 0 || end > curve.length))) {
         slice.style.visibility = 'hidden';
         continue;
       }
@@ -174,7 +180,7 @@
     const headingOut = ease((casesProgress - 0.27) / 0.39);
     intro.forEach((word, index) => {
       const fromSide = index === 0 ? -1 : 1;
-      const x = fromSide * width * ((1 - headingIn) * 0.27 - headingOut * 0.72);
+      const x = fromSide * width * ((1 - headingIn) * (mobile.matches ? 0.15 : 0.27) - headingOut * 0.72);
       word.style.transform = `translate3d(${x}px, 0, 0)`;
       word.style.opacity = (0.48 + 0.52 * headingIn) * (1 - ease((casesProgress - 0.51) / 0.17));
     });
@@ -252,6 +258,13 @@
   resize.observe(stage);
   window.addEventListener('scroll', requestFrame, { passive: true });
   still.addEventListener('change', syncMotion);
+  mobile.addEventListener('change', () => {
+    if (ribbon) buildRibbon();
+    if (!still.matches) {
+      measure();
+      requestFrame();
+    }
+  });
   run.addEventListener('focusin', event => {
     if (still.matches || run.classList.contains('is-settled') || !event.target.matches('.case-link:focus-visible')) return;
     window.scrollTo({ top: window.scrollY + run.getBoundingClientRect().top + geometry.travel, behavior: 'instant' });

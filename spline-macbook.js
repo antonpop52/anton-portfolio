@@ -86,6 +86,7 @@ if (section?.querySelector('.services-run')) {
       await renderer.texture.updateTexture(source);
       renderer.texture.texture.repeat = [1, 1];
       currentTexture = source;
+      renderer.app.requestRender();
       requestFrame();
     } catch (error) {
       currentTexture = null;
@@ -204,7 +205,8 @@ if (section?.querySelector('.services-run')) {
         const { clientWidth: width, clientHeight: height } = visual;
         if (!width || !height) return;
         renderer.mobile = mobileLayout.matches;
-        app._renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        // Spline's compositing pass uses the device DPR for its viewport.
+        app._renderer.setPixelRatio(window.devicePixelRatio || 1);
         // The runtime keeps a separate viewport for camera sizing and post-processing.
         app._frameView.frameSize = { x: width, y: height };
         app.setSize(width, height);
@@ -214,6 +216,7 @@ if (section?.querySelector('.services-run')) {
         camera.top = height / 2;
         camera.bottom = -height / 2;
         setLaptopAngle(0);
+        renderer.yaw = null;
         const offsets = corners.map(point => point.clone().sub(pivot).multiply(laptop.scale).applyQuaternion(laptop.quaternion));
         const frontWidth = Math.max(...offsets.map(point => Math.abs(point.x))) * 2;
         const halfHeight = Math.max(...offsets.map(point => Math.abs(point.y)));
@@ -274,7 +277,8 @@ if (section?.querySelector('.services-run')) {
     if (!turn && nextMode !== activeMode) {
       turn = { to: nextMode, start: time, direction: Math.sign(nextMode - activeMode) };
     }
-    const turnProgress = turn ? clamps((time - turn.start) / turnDuration) : 0;
+    const duration = mobileLayout.matches ? 670 : turnDuration;
+    const turnProgress = turn ? clamps((time - turn.start) / duration) : 0;
     const rotation = turn ? ease(turnProgress) * turn.direction * 2 * Math.PI : 0;
     // Swap the text and screen while the display faces away.
     if (turnProgress >= 0.5) selectMode(turn.to);
@@ -294,8 +298,9 @@ if (section?.querySelector('.services-run')) {
       card.style.setProperty('--service-copy-opacity', index === activeMode ? `${copyVisibility * (1 - leave)}` : '0');
       card.style.setProperty('--service-shift', `${copyShift - leave * 22}px`);
     });
-    if (renderer?.frame && !renderer.lost) {
+    if (renderer?.frame && !renderer.lost && renderer.yaw !== rotation) {
       const yaw = rotation;
+      renderer.yaw = yaw;
       setLaptopAngle(yaw);
       const { camera, frame: { width, height, offsets, halfHeight, zoom } } = renderer;
       const cosine = Math.cos(yaw);
