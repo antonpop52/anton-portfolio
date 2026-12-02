@@ -168,20 +168,22 @@
 
   function paint(progress) {
     const { width, height } = geometry;
-    const headingIn = ease(progress / 0.22);
-    const headingOut = ease((progress - 0.27) / 0.39);
+    // Reserve the first part of the scroll for the words before advancing the ribbon.
+    const casesProgress = clamp((progress - 0.10) / 0.90);
+    const headingIn = ease(progress / 0.15);
+    const headingOut = ease((casesProgress - 0.27) / 0.39);
     intro.forEach((word, index) => {
       const fromSide = index === 0 ? -1 : 1;
       const x = fromSide * width * ((1 - headingIn) * 0.27 - headingOut * 0.72);
       word.style.transform = `translate3d(${x}px, 0, 0)`;
-      word.style.opacity = (0.48 + 0.52 * headingIn) * (1 - ease((progress - 0.51) / 0.17));
+      word.style.opacity = (0.48 + 0.52 * headingIn) * (1 - ease((casesProgress - 0.51) / 0.17));
     });
 
-    paintRibbon(progress);
+    paintRibbon(casesProgress);
 
     cards.forEach((card, index) => {
       const start = 0.574 + index * 0.044;
-      const landing = ease((progress - start) / 0.19);
+      const landing = ease((casesProgress - start) / 0.19);
       if (landing === 1) {
         if (card.hasAttribute('style')) card.removeAttribute('style');
         return;
@@ -189,11 +191,11 @@
       const [x, y, angle] = arrivals[index];
       const drift = 1 - landing;
       card.style.transform = `translate3d(${x * width * drift}px, ${y * height * drift}px, 0) rotate(${angle * drift}deg) scale(${mix(0.79, 1, landing)})`;
-      card.style.opacity = ease((progress - start) / 0.061);
+      card.style.opacity = ease((casesProgress - start) / 0.061);
       card.style.setProperty('--labels', ease((landing - 0.65) / 0.35));
     });
-    title.style.opacity = ease((progress - 0.79) / 0.13);
-    run.classList.toggle('is-settled', progress >= 0.978);
+    title.style.opacity = ease((casesProgress - 0.79) / 0.13);
+    run.classList.toggle('is-settled', casesProgress >= 0.978);
   }
 
   function render(time) {
