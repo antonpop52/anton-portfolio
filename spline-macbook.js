@@ -13,12 +13,13 @@ if (section?.querySelector('.services-run')) {
     const t = clamps(value);
     return t * t * (3 - 2 * t);
   };
-  const transitions = [[0.23, 0.37], [0.49, 0.63]];
+  const turnDuration = 900;
   let visible = false;
   let frame = 0;
   let progress = null;
   let previousTime = 0;
   let activeMode = -1;
+  let turn = null;
   let loadStarted = false;
   let previewSources;
   let renderer;
@@ -131,10 +132,10 @@ if (section?.querySelector('.services-run')) {
   }
 
   function setLaptopAngle(yaw) {
-    const { laptop, camera, pivot, depth, mobile, model } = renderer;
-    model.rotation.x = mobile ? -2.72 : -2.55;
-    model.rotation.y = yaw;
-    model.rotation.z = Math.PI;
+    const { laptop, camera, pivot, depth, mobile, model, desktopPose } = renderer;
+    model.rotation.x = mobile ? -2.77 : desktopPose.x;
+    model.rotation.y = yaw + (mobile ? 0 : desktopPose.y);
+    model.rotation.z = mobile ? Math.PI : desktopPose.z;
     laptop.rotation.order = 'YXZ';
     const offset = pivot.clone().multiply(laptop.scale).applyQuaternion(laptop.quaternion);
     model.position.x = camera.position.x - offset.x;
@@ -167,16 +168,28 @@ if (section?.querySelector('.services-run')) {
       const laptop = app._scene.getObjectByProperty('uuid', model?.uuid);
       if (!laptop || !texture || !camera.isOrthographicCamera) throw new Error('MacBook scene changed');
 
-      // Neutralise the shell and lighting without grading the display texture.
+      // Light the metal softly and keep the keyboard well and trackpad seam dark.
       objects.find(object => object.name === 'Rectangle' &&
         object.material?.layers?.some(layer => layer.type === 'gradient'))?.hide();
+      const lightLevels = { 'Point Light 3': 1.35, 'Point Light 4': 0.9, 'Point Light': 1.05 };
+      const surfaceColors = {
+        keyboard: '#25282b',
+        trackpad_top: '#575a5d',
+        trackpad_border: '#34373a',
+        metalic_screen: '#696c70',
+        base: '#626569',
+        Cube: '#626569',
+        logo_apple: '#8a8b8d',
+      };
       for (const object of objects) {
         if (object.name.includes('Light')) object.color = '#ffffff';
+        if (object.name in lightLevels) object.intensity = lightLevels[object.name];
         if (object.name === 'screen') continue;
         const color = object.material?.layers?.find(layer => layer.type === 'color')?.color;
         if (!color) continue;
         const gray = (color.r + color.g + color.b) / 3;
-        object.color = gray > 0.5 ? '#909296' : gray > 0.15 ? '#62656b' : gray > 0.08 ? '#3d3f43' : '#17191b';
+        const neutral = gray > 0.5 ? '#76787b' : gray > 0.15 ? '#5d6064' : gray > 0.08 ? '#333639' : '#1c1e20';
+        object.color = surfaceColors[object.name] ?? neutral;
       }
 
       const corners = boundsOf(laptop);
@@ -184,12 +197,16 @@ if (section?.querySelector('.services-run')) {
       const centerAxis = axis => (Math.min(...corners.map(p => p[axis])) + Math.max(...corners.map(p => p[axis]))) / 2;
       pivot.set(centerAxis('x'), centerAxis('y'), centerAxis('z'));
       const depth = laptop.position.z;
-      renderer = { app, canvas, laptop, model, texture, camera, pivot, depth, mobile: false, lost: false };
+      // Keep the previous pose, with a shallower view of the keyboard and less roll.
+      const desktopPose = laptop.rotation.clone().set(laptop.rotation.x - 0.09, -0.09, Math.PI, 'XYZ').reorder('YXZ');
+      renderer = { app, canvas, laptop, model, texture, camera, pivot, depth, desktopPose, mobile: false, lost: false };
       const fit = () => {
         const { clientWidth: width, clientHeight: height } = visual;
         if (!width || !height) return;
         renderer.mobile = mobileLayout.matches;
         app._renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        // The runtime keeps a separate viewport for camera sizing and post-processing.
+        app._frameView.frameSize = { x: width, y: height };
         app.setSize(width, height);
         // Keep a reserve at the bottom of the canvas for the separate CSS shadow.
         camera.left = -width / 2;
@@ -240,31 +257,45 @@ if (section?.querySelector('.services-run')) {
     }
   }
 
-  function paint(value) {
-    const turns = transitions.map(([start, end]) => ease((value - start) / (end - start)));
-    const mode = turns[1] >= 0.5 ? 2 : turns[0] >= 0.5 ? 1 : 0;
+  function selectMode(mode) {
+    if (mode === activeMode) return;
+    activeMode = mode;
+    modes.forEach((card, index) => {
+      card.toggleAttribute('data-current', index === mode);
+      card.inert = index !== mode;
+    });
+  }
+
+  const modeAt = value => value >= 0.56 ? 2 : value >= 0.30 ? 1 : 0;
+
+  function paint(value, time) {
+    const nextMode = modeAt(value);
+    if (activeMode === -1) selectMode(nextMode);
+    if (!turn && nextMode !== activeMode) {
+      turn = { to: nextMode, start: time, direction: Math.sign(nextMode - activeMode) };
+    }
+    const turnProgress = turn ? clamps((time - turn.start) / turnDuration) : 0;
+    const rotation = turn ? ease(turnProgress) * turn.direction * 2 * Math.PI : 0;
+    // Swap the text and screen while the display faces away.
+    if (turnProgress >= 0.5) selectMode(turn.to);
+    const copyVisibility = turn
+      ? ease(Math.abs(turnProgress - 0.5) * 2)
+      : 1;
+    const copyShift = turn ? (turnProgress < 0.5 ? -1 : 1) * (1 - copyVisibility) * 18 : 0;
+    if (turnProgress === 1) turn = null;
     const leave = ease((value - 0.934) / 0.062);
     const enter = ease(value / 0.115);
     const curtain = ease((value - 0.952) / 0.048);
-    const phases = [1 - turns[0], turns[0] * (1 - turns[1]), turns[1]];
-    const slides = [-turns[0], 1 - turns[0] - turns[1], 1 - turns[1]];
     stage.style.setProperty('--service-model-x', `${leave * 12}vw`);
     stage.style.setProperty('--service-model-y', `${(1 - enter) * 22 - leave * 32}px`);
     stage.style.setProperty('--service-model-scale', `${0.97 + enter * 0.03 - leave * 0.12}`);
     stage.style.setProperty('--service-curtain', `${(1 - curtain) * 100}%`);
     modes.forEach((card, index) => {
-      card.style.setProperty('--service-copy-opacity', `${ease((phases[index] - 0.23) / 0.77) * (1 - leave)}`);
-      card.style.setProperty('--service-shift', `${slides[index] * 28 - leave * 22}px`);
+      card.style.setProperty('--service-copy-opacity', index === activeMode ? `${copyVisibility * (1 - leave)}` : '0');
+      card.style.setProperty('--service-shift', `${copyShift - leave * 22}px`);
     });
-    if (mode !== activeMode) {
-      activeMode = mode;
-      modes.forEach((card, index) => {
-        card.toggleAttribute('data-current', index === mode);
-        card.inert = index !== mode;
-      });
-    }
     if (renderer?.frame && !renderer.lost) {
-      const yaw = (turns[0] + turns[1]) * 2 * Math.PI + (renderer.mobile ? 0 : -0.07);
+      const yaw = rotation;
       setLaptopAngle(yaw);
       const { camera, frame: { width, height, offsets, halfHeight, zoom } } = renderer;
       const cosine = Math.cos(yaw);
@@ -277,7 +308,7 @@ if (section?.querySelector('.services-run')) {
       renderer.app.requestRender();
     }
     const automationStep = value >= 0.79 ? 2 : value >= 0.71 ? 1 : 0;
-    if (visible) setPreview(mode, automationStep);
+    if (visible) setPreview(activeMode, automationStep);
   }
 
   function render(time) {
@@ -292,8 +323,8 @@ if (section?.querySelector('.services-run')) {
     if (progress === null || top > 0 || top < -distance - stage.clientHeight * 0.14) progress = target;
     else progress += (target - progress) * (1 - Math.exp(-elapsed / 115));
     if (Math.abs(progress - target) < 0.0007) progress = target;
-    paint(progress);
-    if (progress !== target) requestFrame();
+    paint(progress, time);
+    if (progress !== target || turn || activeMode !== modeAt(target)) requestFrame();
     else previousTime = 0;
   }
 
@@ -305,6 +336,7 @@ if (section?.querySelector('.services-run')) {
     cancelAnimationFrame(frame);
     frame = 0;
     progress = null;
+    turn = null;
     previousTime = 0;
     if (still.matches) {
       delete section.dataset.motion;
@@ -319,8 +351,14 @@ if (section?.querySelector('.services-run')) {
 
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
-    if (visible) loadModel();
-    requestFrame();
+    if (visible) {
+      loadModel();
+      requestFrame();
+    } else {
+      turn = null;
+      activeMode = -1;
+      progress = null;
+    }
   }, { rootMargin: '24% 0px' }).observe(section);
   window.addEventListener('scroll', requestFrame, { passive: true });
   window.addEventListener('resize', requestFrame, { passive: true });
