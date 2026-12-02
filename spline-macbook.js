@@ -1,19 +1,89 @@
-const host=document.querySelector('.macbook-object');
-if(host){
- const observer=new IntersectionObserver(async entries=>{
-  if(!entries.some(e=>e.isIntersecting))return;observer.disconnect();
-  const fallback=host.querySelector('model-viewer');const canvas=document.createElement('canvas');canvas.className='spline-macbook';canvas.setAttribute('aria-hidden','true');host.append(canvas);
-  try{
-   const {Application}=await import('https://unpkg.com/@splinetool/runtime@2.0.225/build/runtime.js');
-   const app=new Application(canvas);await app.load('https://prod.spline.design/w75W47oCmL7I3fVe/scene.splinecode');app.setBackgroundColor('#ffffff');
-   const mobile = matchMedia('(max-width: 640px)');
-   const fitModel = () => app.setZoom(mobile.matches ? 0.32 : 1);
-   fitModel();
-   mobile.addEventListener('change', fitModel);
-   host.dataset.spline='loaded';canvas.dataset.objects=app.getAllObjects().map(o=>o.name).join('|');fallback?.remove();
-   const model=app.getAllObjects().find(o=>o.name==='Macbook Pro M1 Max 14 Inch');const angle=model?.rotation.y;let frame=0;
-   const rotate=time=>{if(model&&typeof angle==='number')model.rotation.y=angle+Math.sin(time*.0003)*.35;frame=requestAnimationFrame(rotate)};
-   const motion=matchMedia('(prefers-reduced-motion: reduce)');const sync=()=>{cancelAnimationFrame(frame);if(document.hidden||motion.matches){app.stop()}else{app.play();frame=requestAnimationFrame(rotate)}};document.addEventListener('visibilitychange',sync);motion.addEventListener('change',sync);sync();
-  }catch(error){canvas.remove();host.dataset.spline='fallback';console.warn('Spline could not load; displaying the local MacBook model.',error.message)}
- },{rootMargin:'250px'});observer.observe(host);
+const host = document.querySelector('.macbook-object');
+
+if (host) {
+  const section = host.closest('.services');
+  const loader = new IntersectionObserver(async ([entry]) => {
+    if (!entry.isIntersecting) return;
+    loader.disconnect();
+
+    const canvas = document.createElement('canvas');
+    canvas.className = 'spline-macbook';
+    host.append(canvas);
+    let app;
+
+    try {
+      const { Application } = await import('https://unpkg.com/@splinetool/runtime@2.0.225/build/runtime.js');
+      app = new Application(canvas);
+      await app.load('https://prod.spline.design/w75W47oCmL7I3fVe/scene.splinecode');
+      app.setBackgroundColor('#ffffff');
+
+      const model = app.findObjectByName('Macbook Pro M1 Max 14 Inch');
+      if (!model) throw new Error('MacBook object missing from the Spline scene');
+      const baseAngle = model.rotation.y;
+      const mobile = matchMedia('(max-width: 640px)');
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+      const fit = () => app.setZoom(mobile.matches ? 0.45 : 0.9);
+      fit();
+      mobile.addEventListener('change', fit);
+
+      let visible = false;
+      let frame = 0;
+      let angle = baseAngle;
+      let lastTime = 0;
+
+      function updateAngle(time) {
+        frame = 0;
+        if (!visible || document.hidden || reduced.matches) return;
+        const box = section.getBoundingClientRect();
+        const progress = Math.max(0, Math.min(1, (innerHeight - box.top) / (innerHeight + box.height)));
+        const target = baseAngle + (progress - 0.52) * (Math.PI * 1.25);
+        const elapsed = lastTime ? Math.min(time - lastTime, 50) : 16;
+        lastTime = time;
+        angle += (target - angle) * (1 - Math.exp(-elapsed / 85));
+        if (Math.abs(target - angle) < 0.001) angle = target;
+        model.rotation.y = angle;
+        if (angle !== target) requestRotation();
+        else lastTime = 0;
+      }
+
+      function requestRotation() {
+        if (visible && !document.hidden && !reduced.matches && !frame) {
+          frame = requestAnimationFrame(updateAngle);
+        }
+      }
+
+      function syncMotion() {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        lastTime = 0;
+        if (!visible || document.hidden) {
+          app.stop();
+          return;
+        }
+        app.play();
+        if (reduced.matches) {
+          angle = baseAngle;
+          model.rotation.y = angle;
+          return;
+        }
+        requestRotation();
+      }
+
+      new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        syncMotion();
+      }).observe(section);
+      window.addEventListener('scroll', requestRotation, { passive: true });
+      window.addEventListener('resize', requestRotation, { passive: true });
+      document.addEventListener('visibilitychange', syncMotion);
+      reduced.addEventListener('change', syncMotion);
+      host.dataset.spline = 'loaded';
+    } catch (error) {
+      app?.dispose();
+      canvas.remove();
+      host.dataset.spline = 'unavailable';
+      console.warn('MacBook scene could not load:', error.message);
+    }
+  }, { rootMargin: '260px' });
+  loader.observe(section);
 }
