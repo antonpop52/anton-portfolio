@@ -129,7 +129,7 @@
       return [(x - 0.5) * width * projection, (centerY - 0.5) * height * projection, z];
     });
     // The short hold is real scrolling distance, not a timer or intercepted input.
-    const hold = Math.min(96, Math.max(46, height * 0.096));
+    const hold = Math.min(126, Math.max(64, height * 0.128));
     const travel = run.offsetHeight - stage.offsetHeight;
     geometry = {
       width,
@@ -179,15 +179,15 @@
 
   function paint(progress) {
     const { width, height } = geometry;
-    // Reserve the first part of the scroll for the words before advancing the ribbon.
-    const casesProgress = clamp((progress - 0.16) / 0.84);
-    const headingIn = ease(progress / 0.19);
-    const headingOut = ease((casesProgress - 0.27) / 0.39);
+    // First hold the gray handoff, then settle the title before the ribbon enters.
+    const headingIn = ease((progress - 0.07) / 0.16);
+    const casesProgress = clamp((progress - 0.28) / 0.72);
+    const headingOut = ease((casesProgress - 0.3) / 0.36);
     intro.forEach((word, index) => {
       const fromSide = index === 0 ? -1 : 1;
       const x = fromSide * width * ((1 - headingIn) * (mobile.matches ? 0.15 : 0.27) - headingOut * 0.72);
       word.style.transform = `translate3d(${x}px, 0, 0)`;
-      word.style.opacity = (0.48 + 0.52 * headingIn) * (1 - ease((casesProgress - 0.51) / 0.17));
+      word.style.opacity = headingIn * (1 - ease((casesProgress - 0.46) / 0.2));
     });
 
     paintRibbon(casesProgress);
