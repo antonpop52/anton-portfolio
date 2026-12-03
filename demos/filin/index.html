@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Филин — семейная стоматология в Санкт-Петербурге."><meta name="theme-color" content="#f5f8ff"><title>Филин | Стоматология с вниманием к деталям</title><link rel="icon" href="owl.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="forms.css"><script defer src="booking.js"></script><script defer src="app.js"></script><script defer src="quiz.js"></script></head>
+<body id="top"><a class="skip" href="#main">К содержанию</a>
+<div class="topline"><div class="wrap"><span>Санкт-Петербург</span></div></div>
+<header><div class="wrap nav">
+<a href="#top" class="brand" aria-label="Филин, на главную"><img src="owl.svg" alt="" width="44" height="44"><span><strong>Филин</strong><small>СТОМАТОЛОГИЯ</small></span></a>
+<button id="menu-btn" class="menu-btn" type="button" aria-controls="navlinks" aria-expanded="false">Меню <span aria-hidden="true">☰</span></button>
+<nav id="navlinks" aria-label="Разделы сайта"><a href="#services">Услуги</a><a href="#tech">Технологии</a><a href="#offers">Акции</a><a href="#team">Врачи</a><a href="#about">О клинике</a><a href="#feedback">Обратная связь</a></nav>
+<button class="button header-cta" data-book>Записаться</button>
+</div></header>
+<main id="main">
+<section class="hero wrap" aria-labelledby="hero-title"><div class="hero-copy"><h1 id="hero-title">Здоровая улыбка<br><em>начинается</em><br>с доверия.</h1><p class="lead">Объясняем, зачем нужен каждый этап лечения, обсуждаем варианты и заранее согласовываем стоимость.</p><div class="actions"><button class="button lime" data-book>Записаться на приём</button><a class="button line" href="#services">Смотреть услуги</a></div></div><div class="hero-media"><img src="hero.webp" alt="Стоматологический осмотр" fetchpriority="high"><div class="hero-caption"><span class="star" aria-hidden="true">✦</span><span><b>Внимание к деталям</b><small>От первого осмотра до плана лечения</small></span></div></div></section>
+<section class="section wrap" id="services"><div class="heading"><div><p class="eyebrow">Услуги и цены</p><h2>Чем можем помочь</h2></div><p>Ориентиры по стоимости услуг.</p></div><div class="services" id="service-list"></div></section>
+<section class="section tint" id="tech"><div class="wrap"><div class="heading"><div><p class="eyebrow">Технологии</p><h2>Видим больше.<br><em>Планируем точнее.</em></h2></div><p>Цифровые инструменты помогают врачу показать, что он видит, и обсудить с вами план лечения.</p></div><div class="cards" id="tech-list"></div></div></section>
+<section class="section wrap" id="offers"><div class="heading"><div><p class="eyebrow">Спецпредложения</p><h2>Начните с удобного</h2></div><p>Нажмите на карточку, чтобы посмотреть условия предложения.</p></div><div class="cards" id="offer-list"></div></section>
+<section class="section dark" id="about"><div class="wrap about-grid"><div><p class="eyebrow">О клинике</p><h2>Бережно к зубам.<br><em>Внимательно к вам.</em></h2><p>Первый визит в «Филин» начинается с разговора: врач выслушивает, проводит осмотр и объясняет, что можно сделать сейчас, а что подождёт.</p><p>Если нужны специалисты разных направлений, они обсуждают общий план, чтобы вам не пришлось собирать его по частям.</p><img class="about-team" src="clinic-lounge.webp" alt="Зона ожидания с голубым диваном и большими окнами" loading="lazy"></div><img class="about-room" src="clinic-treatment.webp" alt="Светлый кабинет с синим стоматологическим креслом" loading="lazy"></div></section>
+<section class="section wrap" id="team"><div class="heading"><div><p class="eyebrow">Команда</p><h2>Лечащие врачи</h2></div><p>Терапия, ортодонтия и восстановление зубов.</p></div><div class="doctors" id="doctor-list"></div></section>
+<section class="section tint" id="why"><div class="wrap"><div class="heading"><div><p class="eyebrow">Подход</p><h2>Почему выбирают «Филин»</h2></div></div><div class="reasons">
+<article><span aria-hidden="true">◎</span><h3>Понятный план<br>лечения</h3><p>Показываем снимки, объясняем варианты и обсуждаем стоимость до начала лечения.</p></article>
+<article><span aria-hidden="true">◇</span><h3>Врачи работают<br>вместе</h3><p>Если в лечении участвуют несколько специалистов, они согласуют этапы и сроки между собой.</p></article>
+<article><span aria-hidden="true">✧</span><h3>Комфорт<br>в вашем темпе</h3><p>Можно задавать вопросы, просить паузу и заранее сказать, что вас тревожит.</p></article>
+</div></div></section>
+<section class="section wrap" id="feedback" aria-labelledby="feedback-title">
+ <div class="feedback-shell">
+  <div class="feedback-head"><div><p class="eyebrow">Обратная связь</p><h2 id="feedback-title">Подготовьтесь к консультации</h2><p>Четыре коротких вопроса. В конце можно сохранить ответы или выбрать время приёма.</p></div><img src="owl.svg" alt="" width="80" height="80"></div>
+  <div class="feedback-track"><progress id="quiz-progress" value="1" max="4" aria-label="Шаг анкеты"></progress></div>
+  <form class="feedback-form" id="feedback-form">
+   <p class="eyebrow" id="quiz-counter">Шаг 1 из 4</p>
+   <h3 id="quiz-question" tabindex="-1"></h3><p class="quiz-hint" id="quiz-hint"></p>
+   <div id="quiz-options" class="quiz-options" role="group" aria-labelledby="quiz-question"></div>
+   <p id="quiz-error" class="field-error" role="alert" hidden>Выберите один вариант.</p>
+   <div class="quiz-actions"><button type="button" class="button secondary" id="quiz-back" disabled>Назад</button><button type="submit" class="button" id="quiz-next">Далее</button></div>
+  </form>
+  <div class="feedback-form" id="quiz-result" hidden>
+   <h3 id="quiz-result-title" tabindex="-1">Ваши ответы</h3><p class="quiz-hint">Ответы не отправляются. Их можно скопировать, чтобы обсудить на консультации.</p>
+   <dl class="quiz-summary" id="quiz-summary"></dl><p id="quiz-status" class="quiz-status" role="status"></p>
+   <div class="quiz-actions quiz-result-actions"><button class="button secondary" type="button" id="quiz-edit">Изменить ответы</button><button class="button secondary" type="button" id="quiz-copy">Скопировать ответы</button><button class="button" type="button" id="quiz-book">Выбрать время</button></div>
+  </div>
+ </div>
+</section>
+<section class="section wrap faq"><div><p class="eyebrow">Пациентам</p><h2>Перед первым визитом</h2></div><div class="faq-list">
+<details><summary>Что происходит на консультации?</summary><p>Врач обсуждает с вами причину визита, проводит осмотр и объясняет возможные следующие шаги.</p></details>
+<details><summary>Можно прийти со своими снимками?</summary><p>Да, в реальной клинике стоит взять недавние снимки и выписки, если они у вас есть.</p></details>
+<details><summary>Отправляет ли форма заявку?</summary><p>Нет. Можно выбрать услугу и время, но форма не отправляет заявку.</p></details>
+</div></section>
+<section class="wrap closing"><div><p class="eyebrow">Первый шаг</p><h2>Давайте знакомиться.</h2><p>Выберите услугу, день и удобное время.</p></div><button class="button" data-book>Выбрать время</button></section>
+</main>
+<footer class="site-footer" id="contacts">
+ <div class="wrap footer-grid">
+  <div class="footer-brand"><a href="#top" class="brand" aria-label="Филин, на главную"><img src="owl.svg" alt="" width="44" height="44"><span><strong>Филин</strong><small>СТОМАТОЛОГИЯ</small></span></a><p>Бережно к зубам.<br>Внимательно к вам.</p></div>
+  <div><h2>О клинике</h2><nav aria-label="О клинике"><a href="#about">О «Филине»</a><a href="#team">Лечащие врачи</a><a href="#tech">Технологии</a></nav></div>
+  <div><h2>Пациентам</h2><nav aria-label="Пациентам"><a href="#services">Услуги и цены</a><a href="#offers">Спецпредложения</a><a href="#feedback">Обратная связь</a></nav></div>
+  <div class="footer-contact"><h2>Контакты</h2><p>Санкт-Петербург</p><p class="footer-phone">+7 (812) XXX-XX-XX</p><p>hello@filin.example</p><button class="button" type="button" data-book>Выбрать время</button></div>
+ </div>
+ <div class="wrap footer-bottom"><span>© Филин</span><a href="#top">Наверх</a></div>
+</footer>
+<dialog id="offer-dialog" aria-labelledby="offer-title"><div class="dialog-body"><button class="close" type="button" data-close aria-label="Закрыть">×</button><p class="eyebrow">Спецпредложение</p><h2 id="offer-title"></h2><p id="offer-description"></p><button class="button full" id="offer-book">Выбрать время</button></div></dialog>
+<dialog id="booking" aria-labelledby="booking-title"><div class="dialog-body"><button class="close" type="button" data-close aria-label="Закрыть">×</button><p class="eyebrow">Стоматология «Филин»</p><h2 id="booking-title">Запись на приём</h2><p id="booking-note">Выберите услугу, день и свободное время. Выбор сохраняется только в этом браузере.</p>
+<form id="booking-form">
+ <label for="service">Услуга</label><select id="service" name="service" required></select>
+ <div class="booking-days">
+  <label for="day-button">День</label><button class="day-button" id="day-button" type="button" aria-expanded="false" aria-controls="calendar"><span id="day-label">Выбрать день</span><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button>
+  <div id="calendar" class="calendar" hidden>
+   <div class="calendar-head"><button type="button" id="cal-prev" aria-label="Предыдущий месяц">‹</button><strong id="cal-month" aria-live="polite"></strong><button type="button" id="cal-next" aria-label="Следующий месяц">›</button></div>
+   <div class="calendar-grid calendar-week" aria-hidden="true"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div>
+   <div class="calendar-grid" id="cal-days" aria-label="Дни для записи"></div>
+   <p class="calendar-key"><span></span> Есть свободное время</p>
+  </div>
+ </div>
+ <div class="booking-times"><p class="time-label" id="time-label">Время · МСК</p><p id="time-hint">Сначала выберите день.</p><div class="time-options" id="time-options" role="group" aria-labelledby="time-label"></div></div>
+ <p class="field-error" id="booking-error" role="alert" hidden></p>
+ <button class="button full" type="submit">Подтвердить выбор</button>
+</form>
+<div id="confirmation" hidden><p id="summary" class="receipt" role="status"></p><button type="button" class="button full" data-close>Готово</button></div></div></dialog>
+</body></html>
