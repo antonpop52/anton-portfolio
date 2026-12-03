@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Автосервис B-55: обслуживание, ремонт и диагностика. Узнайте стоимость работ и подберите удобное время.">
+<meta name="theme-color" content="#181a1b"><title>B-55 — автосервис</title>
+<link rel="icon" href="pit.svg"><link rel="stylesheet" href="style.css"><script type="module" src="app.js"></script>
+</head><body>
+<a class="skip" href="#main">К содержанию</a>
+<header class="mast"><div class="wrap bar">
+ <a class="brand" href="#" aria-label="Автосервис B-55, главная"><span class="brand-lock">B<span>–</span>55</span><span class="brand-caption">АВТОСЕРВИС</span></a>
+ <nav aria-label="Разделы"><a href="#services">Услуги</a><a href="#appointment">Помощник</a></nav>
+ <a class="booking-link" href="#calendar">Выбрать время</a>
+</div></header>
+<main id="main">
+ <section class="hero" aria-labelledby="headline"><div class="wrap hero-inner"><div class="hero-copy">
+  <p class="eyebrow"><span></span> Диагностика и обслуживание</p>
+  <h1 id="headline">Автосервис<br><span>B-55</span></h1>
+  <p class="hero-lead">Обслуживаем и ремонтируем легковые автомобили. Подскажем цену работ и найдём время на визит.</p>
+  <a class="primary" href="#appointment">Подобрать время</a>
+ </div></div></section>
+ <div class="wrap">
+ <section class="appointment" id="appointment" aria-labelledby="section-title">
+  <div class="section-head"><div><p class="eyebrow accent">ОНЛАЙН-СЕРВИС</p><h2 id="section-title">Спланируйте визит</h2></div><p>Задайте вопрос в чате или сразу выберите день в календаре.</p></div>
+  <div class="desk">
+   <section class="panel chat" aria-labelledby="chat-title">
+    <header class="panel-head"><span class="service-mark" aria-hidden="true">B</span><div><h3 id="chat-title">Сервисный помощник</h3><p>Ответы по прайсу и расписанию</p></div><button id="reset" type="button" class="quiet" aria-label="Начать новый диалог" title="Начать новый диалог"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 11a8 8 0 1 1 1.8 6M4 11V5m0 6h6"/></svg></button></header>
+    <div class="messages" id="messages" role="log" aria-live="polite" aria-label="Переписка" tabindex="0"></div>
+    <div class="suggestions" id="suggestions" aria-label="Подсказки для первого вопроса"><button type="button" data-prompt="Сколько стоит плановое ТО?">Сколько стоит ТО?</button><button type="button" data-prompt="Есть время на диагностику подвески завтра?">Есть время завтра?</button><button type="button" data-prompt="Сколько длится замена передних колодок?">Сколько длится замена колодок?</button></div>
+    <form class="composer" id="form"><label class="sr" for="message">Ваш вопрос</label><input id="message" maxlength="500" autocomplete="off" placeholder="Например, сколько стоит шиномонтаж?" required><button type="submit" id="send">Отправить</button></form>
+    <p class="notice" id="chat-note" role="status">Не отправляйте телефон, госномер или другие личные данные.</p>
+   </section>
+   <div class="side">
+    <section class="panel calendar" id="calendar" aria-labelledby="calendar-title">
+     <header class="panel-head cal-head"><div><h3 id="calendar-title">Дата и время</h3><p>Время московское</p></div><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="6" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v6m8-6v6"/></svg></header>
+     <div class="calendar-body">
+      <div class="months"><h4 id="month" aria-live="polite"></h4><div class="arrows"><button type="button" id="previous" class="quiet" aria-label="Предыдущий месяц">‹</button><button type="button" id="next" class="quiet" aria-label="Следующий месяц">›</button></div></div>
+      <div class="week" aria-hidden="true"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div>
+      <div class="days" id="days" role="group" aria-label="Дни месяца"></div>
+      <div class="time-area"><p id="date-label" aria-live="polite"></p><div class="times" id="times" role="group" aria-label="Время визита"></div></div>
+     </div>
+    </section>
+    <section class="panel request" id="request" aria-labelledby="request-title" hidden>
+      <header class="panel-head"><div><h3 id="request-title">Ваша заявка</h3><p id="request-time">Время ещё не выбрано</p></div></header>
+      <div class="request-body"><ul id="request-jobs"></ul><div id="request-total" class="total"></div><button id="copy" type="button" class="primary" disabled>Скопировать заявку</button><p class="notice" id="request-note" role="status">Календарь показывает пример расписания. Время не бронируется.</p></div>
+    </section>
+   </div>
+  </div>
+ </section>
+ <section class="services" id="services" aria-labelledby="services-title">
+  <div class="section-head"><div><p class="eyebrow accent">ПРАЙС НА РАБОТЫ</p><h2 id="services-title">Услуги</h2></div><p>Выберите работу, чтобы обсудить её в чате.</p></div>
+  <div id="catalog" class="catalog"></div>
+ </section>
+ </div>
+</main>
+<footer class="mast footer"><div class="wrap bar"><span class="brand-lock">B<span>–</span>55</span><span>Автосервис</span><a href="#main">Наверх</a></div></footer>
+</body></html>

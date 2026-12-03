@@ -210,3 +210,7 @@
   position: relative;
   margin-top: -100svh;
 }
+
+.case-cover-srez { background: #222; }
+.case-cover-srez img { object-fit: contain; object-position: center; }
+.case-cover-b55 img { object-position: center; }

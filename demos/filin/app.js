@@ -10,16 +10,14 @@ const services=[
 ];
 window.filinServices=services.map(([name])=>name);
 const tech=[
- ["3D-диагностика","Объёмный снимок помогает врачу оценить анатомию и объяснить свой план."],
+ ["3D-диагностика","Врач оценивает анатомию зубов и челюсти по объёмному снимку, если он необходим для планирования."],
  ["Цифровые слепки","Внутриротовой сканер создаёт модель зубного ряда на экране."],
- ["Планирование протезирования","Цифровая модель помогает обсудить форму будущей коронки или протеза."],
- ["Всё в одном плане","Снимки и сканы помогают специалистам согласовать этапы лечения."]
+ ["Планирование протезирования","По цифровой модели можно обсудить форму будущей коронки или протеза."]
 ];
 const offers=[
- ["Ортодонтия","Консультация по прикусу","−20%","Ортодонтия","Скидка 20% на первичную консультацию ортодонта. Диагностика и лечение в предложение не входят."],
- ["Эстетика","Отбеливание зубов","−15%","Отбеливание","Скидка 15% на процедуру после консультации врача. Возможность отбеливания оценивает врач."],
- ["Детям","Первый визит ребёнка","1 200 ₽","Детский приём","Знакомство с врачом и осмотр. Лечение не входит в стоимость."],
- ["Профилактика","Семейная гигиена","−20%","Профессиональная гигиена","Скидка 20% на второй сеанс гигиены при записи двух членов семьи."]
+ ["Ортодонтия","Консультация по прикусу","Обсудить брекеты и элайнеры","Ортодонтия","Врач осматривает зубы и прикус, объясняет возможные варианты и говорит, какие снимки нужны для плана лечения."],
+ ["Гигиена","Профессиональная чистка","Запланировать визит к гигиенисту","Профессиональная гигиена","Врач осматривает зубы, удаляет налёт и камень, а затем подсказывает, какой уход подойдёт вам дома."],
+ ["Детский приём","Первый визит ребёнка","Познакомиться с врачом","Детский приём","Первый приём включает знакомство с кабинетом и осмотр. Если нужно лечение, врач обсудит его с родителями."]
 ];
 const doctors=[
  ["Стоматолог-ортопед","Консультации по восстановлению зубов","Имплантация и протезирование","6812464"],
@@ -29,9 +27,9 @@ const doctors=[
 const $=s=>document.querySelector(s);
 const mount=(selector,items,markup)=>{$(selector).innerHTML=items.map(markup).join("");};
 mount("#service-list",services,([name,desc,price])=>`<article class="service-row"><h3>${name}</h3><p>${desc}</p><button class="price" type="button" data-book="${name}" aria-label="Записаться: ${name}, ${price}">${price}</button></article>`);
-mount("#tech-list",tech,([name,desc],i)=>`<article class="card"><img src="tech-${i}.webp" alt="" loading="lazy"><div class="card-body"><h3>${name}</h3><p>${desc}</p></div></article>`);
-mount("#offer-list",offers,([tag,name,discount],i)=>`<button type="button" class="card offer-btn" data-offer="${i}"><img src="offer-${i}.webp" alt="" loading="lazy"><span class="card-body"><span class="offer-tag">${tag}</span><strong style="font-size:1.24rem;line-height:1.18;letter-spacing:-.03em">${name}</strong><span class="offer-footer"><span>${discount}</span><span>Условия</span></span></span></button>`);
-mount("#doctor-list",doctors,([title,desc,service,id])=>`<article class="doctor"><div class="doc-photo"><img src="doctor-${id}.webp" alt="" loading="lazy"></div><h3>${title}</h3><p>${desc}</p><button type="button" class="doc-link" data-book="${service}">Выбрать время</button></article>`);
+mount("#tech-list",tech,([name,desc],i)=>`<article class="tech-item">${i===0?'<img src="tech-0.webp" alt="Аппарат для объёмного снимка зубов" loading="lazy">':''}<div><h3>${name}</h3><p>${desc}</p></div></article>`);
+mount("#offer-list",offers,([tag,name,detail],i)=>`<button type="button" class="visit-button" data-offer="${i}"><span class="visit-tag">${tag}</span><strong>${name}</strong><span>${detail}</span><span class="visit-details">Подробнее</span></button>`);
+mount("#doctor-list",doctors,([title,desc,service,id])=>`<article class="doctor"><img src="doctor-${id}.webp" alt="" loading="lazy"><div><h3>${title}</h3><p>${desc}</p><button type="button" class="doc-link" data-book="${service}">Выбрать время</button></div></article>`);
 const offerDialog=$("#offer-dialog");
 let activeOffer=0;
 document.addEventListener("click",event=>{
