@@ -31,6 +31,7 @@
   let frame = 0;
   let previousTime = 0;
   let current = null;
+  let lastPainted = null;
   let near = false;
   let geometry;
   let ribbon;
@@ -114,6 +115,7 @@
   }
 
   function measure() {
+    lastPainted = null;
     const width = stage.clientWidth;
     const height = stage.clientHeight;
     const compact = mobile.matches;
@@ -126,10 +128,13 @@
       const centerY = compact ? 0.5 + (y - 0.5) * 0.82 : y;
       return [(x - 0.5) * width * projection, (centerY - 0.5) * height * projection, z];
     });
+    // The short hold is real scrolling distance, not a timer or intercepted input.
+    const hold = Math.min(96, Math.max(46, height * 0.096));
+    const travel = run.offsetHeight - stage.offsetHeight;
     geometry = {
       width,
       height,
-      travel: run.offsetHeight - stage.offsetHeight,
+      motionTravel: Math.max(0, travel - hold),
       facetWidth,
       curve: sampleCurve(path),
     };
@@ -201,21 +206,28 @@
       card.style.setProperty('--labels', ease((landing - 0.65) / 0.35));
     });
     title.style.opacity = ease((casesProgress - 0.79) / 0.13);
-    run.classList.toggle('is-settled', casesProgress >= 0.978);
+    run.classList.toggle('is-settled', casesProgress >= 0.984);
   }
 
   function render(time) {
     frame = 0;
-    if (still.matches || !geometry || geometry.travel <= 0) return;
+    if (still.matches || !geometry || geometry.motionTravel <= 0) return;
     const top = run.getBoundingClientRect().top;
-    const target = clamp(-top / geometry.travel);
+    const target = clamp(-top / geometry.motionTravel);
     const elapsed = previousTime ? Math.min(time - previousTime, 50) : 16;
     previousTime = time;
-    const outsideStage = top > 0 || top < -geometry.travel - 0.17 * geometry.height;
-    if (current === null || outsideStage) current = target;
-    else current = mix(current, target, 1 - Math.exp(-elapsed / 145));
+    if (current === null || target === 0 || target === 1) current = target;
+    else {
+      const lag = mix(70, 24, ease((target - 0.82) / 0.18));
+      const smoothed = mix(current, target, 1 - Math.exp(-elapsed / lag));
+      // Reduce the lag on approach so cards cannot still move during the hold.
+      current = Math.max(smoothed, target - (1 - target) * 0.55);
+    }
     if (Math.abs(current - target) < 0.0007) current = target;
-    paint(current);
+    if (lastPainted !== current) {
+      paint(current);
+      lastPainted = current;
+    }
     if (current !== target) requestFrame();
     else previousTime = 0;
   }
@@ -230,6 +242,7 @@
       cancelAnimationFrame(frame);
       frame = 0;
       current = null;
+      lastPainted = null;
       previousTime = 0;
       run.classList.remove('is-settled');
       if (ribbon) ribbon.style.visibility = 'hidden';
@@ -267,9 +280,10 @@
   });
   run.addEventListener('focusin', event => {
     if (still.matches || run.classList.contains('is-settled') || !event.target.matches('.case-link:focus-visible')) return;
-    window.scrollTo({ top: window.scrollY + run.getBoundingClientRect().top + geometry.travel, behavior: 'instant' });
+    window.scrollTo({ top: window.scrollY + run.getBoundingClientRect().top + geometry.motionTravel, behavior: 'instant' });
     current = 1;
     paint(current);
+    lastPainted = current;
   });
   syncMotion();
 })();

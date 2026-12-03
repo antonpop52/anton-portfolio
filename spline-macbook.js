@@ -13,13 +13,28 @@ if (section?.querySelector('.services-run')) {
     const t = clamps(value);
     return t * t * (3 - 2 * t);
   };
-  const turnDuration = 900;
+  const fullTurn = 2 * Math.PI;
+  const desktopTurnDuration = 1450;
+  const mobileTurnDuration = 1250;
+  // Ease only at the ends: the bulk of a turn stays at a steady speed.
+  const turnEase = value => {
+    const t = clamps(value);
+    const ramp = 0.19;
+    const speed = 1 / (1 - ramp);
+    if (t <= ramp) return speed * t * t / (2 * ramp);
+    if (t >= 1 - ramp) return 1 - speed * (1 - t) ** 2 / (2 * ramp);
+    return speed * (t - ramp / 2);
+  };
   let visible = false;
   let frame = 0;
   let progress = null;
   let previousTime = 0;
   let activeMode = -1;
   let turn = null;
+  let geometryDirty = true;
+  let travel = 0;
+  let runStart = 0;
+  let stageHeight = 0;
   let loadStarted = false;
   let previewSources;
   let renderer;
@@ -150,11 +165,11 @@ if (section?.querySelector('.services-run')) {
 
   function setLaptopAngle(yaw) {
     const { laptop, camera, pivot, depth, mobile, model, desktopPose } = renderer;
+    laptop.rotation.order = 'YXZ';
     model.rotation.x = mobile ? -2.77 : desktopPose.x;
     model.rotation.y = yaw + (mobile ? 0 : desktopPose.y);
     model.rotation.z = mobile ? Math.PI : desktopPose.z;
-    laptop.rotation.order = 'YXZ';
-    const offset = pivot.clone().multiply(laptop.scale).applyQuaternion(laptop.quaternion);
+    const offset = renderer.offset.copy(pivot).multiply(laptop.scale).applyQuaternion(laptop.quaternion);
     model.position.x = camera.position.x - offset.x;
     model.position.y = camera.position.y - offset.y;
     model.position.z = depth - offset.z;
@@ -216,7 +231,7 @@ if (section?.querySelector('.services-run')) {
       const depth = laptop.position.z;
       // Keep the previous pose, with a shallower view of the keyboard and less roll.
       const desktopPose = laptop.rotation.clone().set(laptop.rotation.x - 0.09, -0.09, Math.PI, 'XYZ').reorder('YXZ');
-      renderer = { app, canvas, laptop, model, texture, camera, pivot, depth, desktopPose, mobile: false, lost: false };
+      renderer = { app, canvas, laptop, model, texture, camera, pivot, offset: pivot.clone(), depth, desktopPose, mobile: false, lost: false };
       const fit = () => {
         const { clientWidth: width, clientHeight: height } = visual;
         if (!width || !height) return;
@@ -231,19 +246,19 @@ if (section?.querySelector('.services-run')) {
         camera.right = width / 2;
         camera.top = height / 2;
         camera.bottom = -height / 2;
+        const yaw = renderer.yaw ?? 0;
         setLaptopAngle(0);
-        renderer.yaw = null;
         const offsets = corners.map(point => point.clone().sub(pivot).multiply(laptop.scale).applyQuaternion(laptop.quaternion));
         const frontWidth = Math.max(...offsets.map(point => Math.abs(point.x))) * 2;
+        const turnWidth = Math.max(...offsets.map(point => Math.hypot(point.x, point.z))) * 2;
         const halfHeight = Math.max(...offsets.map(point => Math.abs(point.y)));
-        renderer.frame = {
-          width,
-          height,
-          offsets,
-          halfHeight,
-          // A closer frontal view can still pull back just enough during the turn.
-          zoom: Math.min(width * .86 / frontWidth, (height - 150) / (2 * halfHeight)),
-        };
+        // Fit the whole sweep once, rather than zooming in and out at each angle.
+        camera.zoom = Math.min(width * .86 / frontWidth, width * .94 / turnWidth, Math.max(height - 150, height * .42) / (2 * halfHeight));
+        camera.updateProjectionMatrix();
+        visual.style.setProperty('--service-shadow-top', `${height / 2 + halfHeight * camera.zoom + 27}px`);
+        renderer.frame = { width };
+        setLaptopAngle(yaw);
+        renderer.yaw = null;
         requestFrame();
       };
       const resize = new ResizeObserver(fit);
@@ -292,13 +307,20 @@ if (section?.querySelector('.services-run')) {
     const nextMode = modeAt(value);
     if (activeMode === -1) selectMode(nextMode);
     if (!turn && nextMode !== activeMode) {
-      turn = { to: nextMode, start: time, direction: Math.sign(nextMode - activeMode) };
+      turn = { elapsed: 0, last: time, switchover: false, direction: Math.sign(nextMode - activeMode) };
     }
-    const duration = mobileLayout.matches ? 670 : turnDuration;
-    const turnProgress = turn ? clamps((time - turn.start) / duration) : 0;
-    const rotation = turn ? ease(turnProgress) * turn.direction * 2 * Math.PI : 0;
-    // Swap the text and screen while the display faces away.
-    if (turnProgress >= 0.5) selectMode(turn.to);
+    const duration = mobileLayout.matches ? mobileTurnDuration : desktopTurnDuration;
+    if (turn) {
+      turn.elapsed += Math.max(0, Math.min(time - turn.last, 55));
+      turn.last = time;
+    }
+    const turnProgress = turn ? clamps(turn.elapsed / duration) : 0;
+    const rotation = turn && turnProgress < 1 ? turnEase(turnProgress) * turn.direction * fullTurn : 0;
+    // At the back of the turn, switch to the latest service, not a stale queued one.
+    if (turn && !turn.switchover && turnProgress >= 0.5) {
+      turn.switchover = true;
+      selectMode(nextMode);
+    }
     const copyVisibility = turn
       ? ease(Math.abs(turnProgress - 0.5) * 2)
       : 1;
@@ -319,14 +341,9 @@ if (section?.querySelector('.services-run')) {
       const yaw = rotation;
       renderer.yaw = yaw;
       setLaptopAngle(yaw);
-      const { camera, frame: { width, height, offsets, halfHeight, zoom } } = renderer;
+      const { frame: { width } } = renderer;
       const cosine = Math.cos(yaw);
-      const sine = Math.sin(yaw);
-      const halfWidth = offsets.reduce((max, point) => Math.max(max, Math.abs(point.x * cosine + point.z * sine)), 0);
-      camera.zoom = Math.min(zoom, width * .96 / (2 * halfWidth));
-      camera.updateProjectionMatrix();
-      visual.style.setProperty('--service-shadow-top', `${height / 2 + halfHeight * camera.zoom + 27}px`);
-      visual.style.setProperty('--service-shadow-width', `${width * (.6 + .25 * Math.abs(cosine))}px`);
+      visual.style.setProperty('--service-shadow-width', `${width * (.6 + .25 * cosine * cosine)}px`);
       renderer.app.requestRender();
     }
     const automationStep = value >= 0.59 ? 2 : value >= 0.51 ? 1 : 0;
@@ -336,13 +353,20 @@ if (section?.querySelector('.services-run')) {
   function render(time) {
     frame = 0;
     if (still.matches) return;
-    const distance = run.offsetHeight - stage.offsetHeight;
+    if (geometryDirty) {
+      const root = run.getBoundingClientRect();
+      stageHeight = stage.clientHeight;
+      travel = run.offsetHeight - stage.offsetHeight;
+      runStart = root.top + window.scrollY;
+      geometryDirty = false;
+    }
+    const distance = travel;
     if (distance <= 0) return;
-    const top = run.getBoundingClientRect().top;
+    const top = runStart - window.scrollY;
     const target = clamps(-top / distance);
     const elapsed = previousTime ? Math.min(time - previousTime, 50) : 16;
     previousTime = time;
-    if (progress === null || top > 0 || top < -distance - stage.clientHeight * 0.14) progress = target;
+    if (progress === null || top > 0 || top < -distance - stageHeight * 0.14) progress = target;
     else progress += (target - progress) * (1 - Math.exp(-elapsed / 150));
     if (Math.abs(progress - target) < 0.0007) progress = target;
     paint(progress, time);
@@ -360,6 +384,7 @@ if (section?.querySelector('.services-run')) {
     progress = null;
     turn = null;
     previousTime = 0;
+    geometryDirty = true;
     if (still.matches) {
       delete section.dataset.motion;
       for (const card of modes) card.inert = false;
@@ -374,6 +399,7 @@ if (section?.querySelector('.services-run')) {
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     if (visible) {
+      geometryDirty = true;
       loadModel();
       requestFrame();
     } else {
@@ -382,9 +408,22 @@ if (section?.querySelector('.services-run')) {
       progress = null;
     }
   }, { rootMargin: '24% 0px' }).observe(section);
-  window.addEventListener('scroll', requestFrame, { passive: true });
-  window.addEventListener('resize', requestFrame, { passive: true });
-  document.addEventListener('visibilitychange', requestFrame);
+  const measureAndRender = () => {
+    geometryDirty = true;
+    requestFrame();
+  };
+  window.addEventListener('scroll', measureAndRender, { passive: true });
+  window.addEventListener('resize', measureAndRender, { passive: true });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      previousTime = 0;
+    } else {
+      if (turn) turn.last = performance.now();
+      measureAndRender();
+    }
+  });
   still.addEventListener('change', syncMotion);
   const servicePositions = [0.13, 0.32, 0.55, 0.76];
   function openService(index) {

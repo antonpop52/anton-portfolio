@@ -91,8 +91,9 @@
   font-size: clamp(11px, 1.1vw, 15px);
 }
 .showcase-run.is-scrubbed {
-  --showcase-travel: 340svh;
-  height: calc(100svh + var(--showcase-travel));
+  --showcase-travel: 175svh;
+  --showcase-hold: clamp(46px, 9.6svh, 96px);
+  height: calc(100svh + var(--showcase-travel) + var(--showcase-hold));
 }
 .is-scrubbed .showcase-stage {
   position: sticky;
@@ -143,7 +144,7 @@
     flex-direction: column;
   }
   .showcase-run.is-scrubbed {
-    --showcase-travel: 275svh;
+    --showcase-travel: 145svh;
   }
   .is-scrubbed .showcase-grid {
     width: min(100%, 430px, calc((100svh - 230px) * 1.06));
