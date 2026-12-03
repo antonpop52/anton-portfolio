@@ -175,8 +175,8 @@
   function paint(progress) {
     const { width, height } = geometry;
     // Reserve the first part of the scroll for the words before advancing the ribbon.
-    const casesProgress = clamp((progress - 0.10) / 0.90);
-    const headingIn = ease(progress / 0.15);
+    const casesProgress = clamp((progress - 0.16) / 0.84);
+    const headingIn = ease(progress / 0.19);
     const headingOut = ease((casesProgress - 0.27) / 0.39);
     intro.forEach((word, index) => {
       const fromSide = index === 0 ? -1 : 1;
@@ -213,7 +213,7 @@
     previousTime = time;
     const outsideStage = top > 0 || top < -geometry.travel - 0.17 * geometry.height;
     if (current === null || outsideStage) current = target;
-    else current = mix(current, target, 1 - Math.exp(-elapsed / 105));
+    else current = mix(current, target, 1 - Math.exp(-elapsed / 145));
     if (Math.abs(current - target) < 0.0007) current = target;
     paint(current);
     if (current !== target) requestFrame();

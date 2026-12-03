@@ -285,7 +285,8 @@ if (section?.querySelector('.services-run')) {
     });
   }
 
-  const modeAt = value => value >= 0.72 ? 3 : value >= 0.47 ? 2 : value >= 0.26 ? 1 : 0;
+  // Leave enough scroll distance for the last two services and the handoff.
+  const modeAt = value => value >= 0.66 ? 3 : value >= 0.43 ? 2 : value >= 0.22 ? 1 : 0;
 
   function paint(value, time) {
     const nextMode = modeAt(value);
@@ -303,9 +304,9 @@ if (section?.querySelector('.services-run')) {
       : 1;
     const copyShift = turn ? (turnProgress < 0.5 ? -1 : 1) * (1 - copyVisibility) * 18 : 0;
     if (turnProgress === 1) turn = null;
-    const leave = ease((value - 0.934) / 0.062);
+    const leave = ease((value - 0.86) / 0.14);
     const enter = ease(value / 0.115);
-    const curtain = ease((value - 0.952) / 0.048);
+    const curtain = ease((value - 0.88) / 0.12);
     stage.style.setProperty('--service-model-x', `${leave * 12}vw`);
     stage.style.setProperty('--service-model-y', `${(1 - enter) * 22 - leave * 32}px`);
     stage.style.setProperty('--service-model-scale', `${0.97 + enter * 0.03 - leave * 0.12}`);
@@ -328,7 +329,7 @@ if (section?.querySelector('.services-run')) {
       visual.style.setProperty('--service-shadow-width', `${width * (.6 + .25 * Math.abs(cosine))}px`);
       renderer.app.requestRender();
     }
-    const automationStep = value >= 0.63 ? 2 : value >= 0.55 ? 1 : 0;
+    const automationStep = value >= 0.59 ? 2 : value >= 0.51 ? 1 : 0;
     if (visible) setPreview(activeMode, automationStep);
   }
 
@@ -342,7 +343,7 @@ if (section?.querySelector('.services-run')) {
     const elapsed = previousTime ? Math.min(time - previousTime, 50) : 16;
     previousTime = time;
     if (progress === null || top > 0 || top < -distance - stage.clientHeight * 0.14) progress = target;
-    else progress += (target - progress) * (1 - Math.exp(-elapsed / 115));
+    else progress += (target - progress) * (1 - Math.exp(-elapsed / 150));
     if (Math.abs(progress - target) < 0.0007) progress = target;
     paint(progress, time);
     if (progress !== target || turn || activeMode !== modeAt(target)) requestFrame();
@@ -385,7 +386,7 @@ if (section?.querySelector('.services-run')) {
   window.addEventListener('resize', requestFrame, { passive: true });
   document.addEventListener('visibilitychange', requestFrame);
   still.addEventListener('change', syncMotion);
-  const servicePositions = [0.15, 0.36, 0.59, 0.82];
+  const servicePositions = [0.13, 0.32, 0.55, 0.76];
   function openService(index) {
     if (still.matches || !modes[index]) return;
     const value = servicePositions[index];

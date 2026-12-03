@@ -29,7 +29,7 @@
 }
 .services[data-motion="on"] {
   padding: 0;
-  --service-hold: 400svh;
+  --service-hold: 600svh;
 }
 .services[data-motion="on"] .services-run {
   height: calc(100svh + var(--service-hold));
@@ -151,7 +151,7 @@
   pointer-events: none;
 }
 @media (max-width: 720px) {
-  .services[data-motion="on"] { --service-hold: 310svh; }
+  .services[data-motion="on"] { --service-hold: 480svh; }
   .services[data-motion="on"] .services-stage {
     padding-top: 20px;
     padding-bottom: max(16px, env(safe-area-inset-bottom));
