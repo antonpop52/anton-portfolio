@@ -16,7 +16,6 @@ if (section?.querySelector('.services-run')) {
   const fullTurn = 2 * Math.PI;
   const desktopTurnDuration = 1450;
   const mobileTurnDuration = 1250;
-  const automationNotificationAt = 0.56;
   // Ease only at the ends: the bulk of a turn stays at a steady speed.
   const turnEase = value => {
     const t = clamps(value);
@@ -32,7 +31,6 @@ if (section?.querySelector('.services-run')) {
   let previousTime = 0;
   let activeMode = -1;
   let turn = null;
-  let automationGate = automationNotificationAt;
   let geometryDirty = true;
   let travel = 0;
   let runStart = 0;
@@ -65,25 +63,23 @@ if (section?.querySelector('.services-run')) {
     };
     const sample = () => screen.toDataURL('image/png');
 
-    function automation(notified) {
+    function automation(step) {
       fill('#20231e', 0, 0, width, height);
-      type('Автоматизация', 58, 110, 39, '#c6cfc0', 600);
-      if (notified) {
-        fill('#a3ff00', 58, 167, 844, 330);
-        type('Уведомление менеджеру', 96, 263, 57, '#182213', 700);
-        type('Новая заявка с сайта', 96, 343, 48, '#303d22', 600);
-        type('Можно связаться с клиентом', 96, 422, 34, '#303d22');
-      } else {
-        fill('#333830', 58, 167, 844, 330);
-        fill('#a3ff00', 58, 167, 10, 330);
-        type('Новая заявка', 96, 295, 76, '#fff', 700);
-        type('Из формы на сайте', 96, 381, 47, '#c6cfc0');
-      }
+      type('Новая заявка', 46, 181, 54, '#fff', 700);
+      type('Из формы на сайте до менеджера', 48, 226, 30, '#c6cfc0');
+      const labels = [['Заявка', 'Форма сайта'], ['CRM', 'Новый лид'], ['Менеджер', 'Уведомление']];
+      labels.forEach(([label, hint], index) => {
+        const x = 46 + index * 296;
+        const reached = index <= step;
+        if (index < 2) fill(index < step ? '#a3ff00' : '#596151', x + 250, 344, 54, 7);
+        fill(reached ? '#a3ff00' : '#333830', x, 246, 275, 198);
+        type(label, x + 17, 337, 39, reached ? '#182213' : '#f0f3ed', 700);
+        type(hint, x + 17, 380, 24, reached ? '#303d22' : '#bec8b9');
+      });
       return sample();
     }
 
-    sources['automation-request'] = automation(false);
-    sources['automation-notification'] = automation(true);
+    for (let step = 0; step < 3; step++) sources[`automation-${step}`] = automation(step);
 
     // Larger, short lines stay readable when mapped onto the laptop display.
     const assistantType = (text, x, y, size, color, weight = 400) =>
@@ -133,9 +129,9 @@ if (section?.querySelector('.services-run')) {
     if (wantedTexture !== source) applyTexture();
   }
 
-  function setPreview(mode, notified = false) {
+  function setPreview(mode, step) {
     if (!previewSources) previewSources = screenSamples();
-    const key = mode === 0 ? 'website' : mode === 1 ? 'bot' : mode === 2 ? (notified ? 'automation-notification' : 'automation-request') : 'assistant';
+    const key = mode === 0 ? 'website' : mode === 1 ? 'bot' : mode === 2 ? `automation-${step}` : 'assistant';
     const source = mode === 1 && mobileLayout.matches
       ? previewSources.botMobile ?? previewSources.bot
       : previewSources[key];
@@ -295,10 +291,9 @@ if (section?.querySelector('.services-run')) {
     }
   }
 
-  function selectMode(mode, turningForward = false) {
+  function selectMode(mode) {
     if (mode === activeMode) return;
     activeMode = mode;
-    automationGate = mode === 2 && turningForward ? null : automationNotificationAt;
     modes.forEach((card, index) => {
       card.toggleAttribute('data-current', index === mode);
       card.inert = index !== mode;
@@ -308,7 +303,7 @@ if (section?.querySelector('.services-run')) {
   // Leave enough scroll distance for the last two services and the handoff.
   const modeAt = value => value >= 0.66 ? 3 : value >= 0.43 ? 2 : value >= 0.22 ? 1 : 0;
 
-  function paint(value, time, target = value) {
+  function paint(value, time) {
     const nextMode = modeAt(value);
     if (activeMode === -1) selectMode(nextMode);
     if (!turn && nextMode !== activeMode) {
@@ -324,7 +319,7 @@ if (section?.querySelector('.services-run')) {
     // At the back of the turn, switch to the latest service, not a stale queued one.
     if (turn && !turn.switchover && turnProgress >= 0.5) {
       turn.switchover = true;
-      selectMode(nextMode, turn.direction > 0);
+      selectMode(nextMode);
     }
     const copyVisibility = turn
       ? ease(Math.abs(turnProgress - 0.5) * 2)
@@ -351,12 +346,8 @@ if (section?.querySelector('.services-run')) {
       visual.style.setProperty('--service-shadow-width', `${width * (.6 + .25 * cosine * cosine)}px`);
       renderer.app.requestRender();
     }
-    // Let the first screen face the reader before arming the notification.
-    // Momentum already carried into this scene must not skip the first message.
-    if (activeMode === 2 && !turn && automationGate === null) {
-      automationGate = Math.max(automationNotificationAt, target + 0.025);
-    }
-    if (visible) setPreview(activeMode, activeMode === 2 && automationGate !== null && value >= automationGate);
+    const automationStep = value >= 0.59 ? 2 : value >= 0.51 ? 1 : 0;
+    if (visible) setPreview(activeMode, automationStep);
   }
 
   function render(time) {
@@ -378,7 +369,7 @@ if (section?.querySelector('.services-run')) {
     if (progress === null || top > 0 || top < -distance - stageHeight * 0.14) progress = target;
     else progress += (target - progress) * (1 - Math.exp(-elapsed / 150));
     if (Math.abs(progress - target) < 0.0007) progress = target;
-    paint(progress, time, target);
+    paint(progress, time);
     if (progress !== target || turn || activeMode !== modeAt(target)) requestFrame();
     else previousTime = 0;
   }
@@ -434,7 +425,7 @@ if (section?.querySelector('.services-run')) {
     }
   });
   still.addEventListener('change', syncMotion);
-  const servicePositions = [0.13, 0.32, 0.46, 0.76];
+  const servicePositions = [0.13, 0.32, 0.55, 0.76];
   function openService(index) {
     if (still.matches || !modes[index]) return;
     const value = servicePositions[index];
@@ -442,7 +433,6 @@ if (section?.querySelector('.services-run')) {
     turn = null;
     progress = value;
     selectMode(index);
-    if (index === 2) automationGate = automationNotificationAt;
     window.scrollTo({ top: window.scrollY + run.getBoundingClientRect().top + travel * value, behavior: 'instant' });
     paint(value, performance.now());
     modes[index].focus({ preventScroll: true });

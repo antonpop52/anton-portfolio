@@ -91,8 +91,8 @@
   font-size: clamp(11px, 1.1vw, 15px);
 }
 .showcase-run.is-scrubbed {
-  --showcase-travel: 285svh;
-  --showcase-hold: clamp(64px, 12.8svh, 126px);
+  --showcase-travel: 175svh;
+  --showcase-hold: clamp(46px, 9.6svh, 96px);
   height: calc(100svh + var(--showcase-travel) + var(--showcase-hold));
 }
 .is-scrubbed .showcase-stage {
@@ -107,9 +107,6 @@
   overflow: clip;
   perspective: min(110vw, 1300px);
   isolation: isolate;
-}
-.is-scrubbed:not(.is-settled) .showcase-title {
-  opacity: 0;
 }
 .is-scrubbed .showcase-title {
   margin-bottom: clamp(18px, 2.5svh, 32px);
@@ -132,9 +129,6 @@
   letter-spacing: -.075em;
   white-space: nowrap;
 }
-.is-scrubbed .showcase-intro span {
-  opacity: 0;
-}
 .showcase-intro span:last-child {
   align-self: flex-end;
 }
@@ -150,7 +144,7 @@
     flex-direction: column;
   }
   .showcase-run.is-scrubbed {
-    --showcase-travel: 226svh;
+    --showcase-travel: 145svh;
   }
   .is-scrubbed .showcase-grid {
     width: min(100%, 430px, calc((100svh - 230px) * 1.06));
@@ -211,8 +205,8 @@
   font-size: clamp(9px, 1.95vw, 29px);
 }
 
-/* Meet the gray service curtain, without moving the next scene over the MacBook. */
-.services[data-motion="on"] + .showcase:has(.showcase-run.is-scrubbed) {
+/* Let the case intro enter during the service exit, without an empty screen. */
+.services[data-motion="on"] + .showcase {
   position: relative;
-  margin-top: -20svh;
+  margin-top: -100svh;
 }

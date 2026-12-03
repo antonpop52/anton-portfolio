@@ -28,6 +28,15 @@
     [-0.20, -0.56, -9], [0.02, -0.61, 4], [0.24, -0.60, 9],
     [-0.24, 0.53, -8], [0.04, 0.57, 6], [0.26, 0.54, 9],
   ];
+  // At this progress the opening words have settled and the ribbon is still offstage.
+  const titleGate = 0.205;
+  const titleHoldMs = 650;
+  let hold = null;
+  let gateUsed = false;
+  let scrollY = window.scrollY;
+  let pointerScrollUntil = 0;
+  let touchStartY = null;
+  let watchingInput = false;
   let frame = 0;
   let previousTime = 0;
   let current = null;
@@ -129,7 +138,7 @@
       return [(x - 0.5) * width * projection, (centerY - 0.5) * height * projection, z];
     });
     // The short hold is real scrolling distance, not a timer or intercepted input.
-    const hold = Math.min(126, Math.max(64, height * 0.128));
+    const hold = Math.min(96, Math.max(46, height * 0.096));
     const travel = run.offsetHeight - stage.offsetHeight;
     geometry = {
       width,
@@ -179,15 +188,15 @@
 
   function paint(progress) {
     const { width, height } = geometry;
-    // First hold the gray handoff, then settle the title before the ribbon enters.
-    const headingIn = ease((progress - 0.07) / 0.16);
-    const casesProgress = clamp((progress - 0.28) / 0.72);
-    const headingOut = ease((casesProgress - 0.3) / 0.36);
+    // Reserve the first part of the scroll for the words before advancing the ribbon.
+    const casesProgress = clamp((progress - 0.16) / 0.84);
+    const headingIn = ease(progress / 0.19);
+    const headingOut = ease((casesProgress - 0.27) / 0.39);
     intro.forEach((word, index) => {
       const fromSide = index === 0 ? -1 : 1;
       const x = fromSide * width * ((1 - headingIn) * (mobile.matches ? 0.15 : 0.27) - headingOut * 0.72);
       word.style.transform = `translate3d(${x}px, 0, 0)`;
-      word.style.opacity = headingIn * (1 - ease((casesProgress - 0.46) / 0.2));
+      word.style.opacity = (0.48 + 0.52 * headingIn) * (1 - ease((casesProgress - 0.51) / 0.17));
     });
 
     paintRibbon(casesProgress);
@@ -209,9 +218,128 @@
     run.classList.toggle('is-settled', casesProgress >= 0.984);
   }
 
+  function gateY() {
+    return Math.round(window.scrollY + run.getBoundingClientRect().top + geometry.motionTravel * titleGate);
+  }
+
+  function storeDown(amount) {
+    if (!hold) return;
+    hold.down = Math.min(160, geometry.height * 0.17, hold.down + Math.max(0, amount));
+  }
+
+  function endTitleHold(resume = false) {
+    if (!hold) return;
+    const { timer, down } = hold;
+    clearTimeout(timer);
+    hold = null;
+    previousTime = 0;
+    if (resume && near && !still.matches && !document.hidden && down > 1) {
+      // Continue only a modest part of the scroll, never skip directly through the ribbon.
+      window.scrollBy({ top: down, behavior: 'smooth' });
+    }
+    requestFrame();
+  }
+
+  function startTitleHold(at, overshoot) {
+    gateUsed = true;
+    hold = { at, down: 0, timer: setTimeout(() => endTitleHold(true), titleHoldMs) };
+    storeDown(overshoot);
+    current = titleGate;
+    paint(current);
+    lastPainted = current;
+    if (Math.abs(window.scrollY - at) > 0.5) window.scrollTo({ top: at, behavior: 'instant' });
+    scrollY = window.scrollY;
+  }
+
+  function onPointerScroll(event, amount, momentumMs) {
+    if (!near || still.matches || !geometry || geometry.motionTravel <= 0 || !amount) return;
+    if (amount < 0) {
+      pointerScrollUntil = 0;
+      endTitleHold();
+      return;
+    }
+    pointerScrollUntil = performance.now() + momentumMs;
+    if (hold) {
+      if (event.cancelable) event.preventDefault();
+      storeDown(amount);
+      return;
+    }
+    const at = gateY();
+    const y = window.scrollY;
+    if (gateUsed || y >= at || y + amount < at) return;
+    if (event.cancelable) event.preventDefault();
+    startTitleHold(at, y + amount - at);
+  }
+
+  function onWheel(event) {
+    if (event.ctrlKey || event.metaKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? geometry?.height ?? 1 : 1;
+    onPointerScroll(event, event.deltaY * unit, 450);
+  }
+
+  function onTouchStart(event) {
+    touchStartY = event.touches.length === 1 ? event.touches[0].clientY : null;
+    if (touchStartY === null) endTitleHold();
+  }
+
+  function onTouchMove(event) {
+    if (event.touches.length !== 1 || touchStartY === null) return;
+    const y = event.touches[0].clientY;
+    const delta = touchStartY - y;
+    touchStartY = y;
+    if (Math.abs(delta) > 1) onPointerScroll(event, delta, 900);
+  }
+
+  function syncPointerListeners() {
+    const active = near && !still.matches;
+    if (watchingInput === active) return;
+    watchingInput = active;
+    if (active) {
+      window.addEventListener('wheel', onWheel, { passive: false });
+      window.addEventListener('touchstart', onTouchStart, { passive: true });
+      window.addEventListener('touchmove', onTouchMove, { passive: false });
+    } else {
+      window.removeEventListener('wheel', onWheel);
+      window.removeEventListener('touchstart', onTouchStart);
+      window.removeEventListener('touchmove', onTouchMove);
+      touchStartY = null;
+      pointerScrollUntil = 0;
+      endTitleHold();
+    }
+  }
+
+  function onScroll() {
+    const y = window.scrollY;
+    const before = scrollY;
+    scrollY = y;
+    if (near && !still.matches && geometry?.motionTravel > 0) {
+      const at = gateY();
+      if (hold) {
+        // A non-cancelable inertial event can still move the viewport on touch or a trackpad.
+        const drift = y - hold.at;
+        if (drift > 0.5) {
+          storeDown(drift);
+          window.scrollTo({ top: hold.at, behavior: 'instant' });
+        } else if (drift < -0.5) {
+          endTitleHold();
+        }
+      } else if (y < at - 12 && y < before) {
+        gateUsed = false;
+      } else if (!gateUsed && before < at && y >= at && performance.now() <= pointerScrollUntil) {
+        startTitleHold(at, y - at);
+      }
+    }
+    requestFrame();
+  }
+
+  function bypassTitleHold() {
+    pointerScrollUntil = 0;
+    endTitleHold();
+  }
+
   function render(time) {
     frame = 0;
-    if (still.matches || !geometry || geometry.motionTravel <= 0) return;
+    if (hold || still.matches || !geometry || geometry.motionTravel <= 0) return;
     const top = run.getBoundingClientRect().top;
     const target = clamp(-top / geometry.motionTravel);
     const elapsed = previousTime ? Math.min(time - previousTime, 50) : 16;
@@ -238,6 +366,7 @@
 
   function syncMotion() {
     run.classList.toggle('is-scrubbed', !still.matches);
+    syncPointerListeners();
     if (still.matches) {
       cancelAnimationFrame(frame);
       frame = 0;
@@ -256,6 +385,7 @@
 
   const observer = new IntersectionObserver(([entry]) => {
     near = entry.isIntersecting;
+    syncPointerListeners();
     if (near && !still.matches && !ribbon) {
       buildRibbon();
       measure();
@@ -269,7 +399,19 @@
     requestFrame();
   });
   resize.observe(stage);
-  window.addEventListener('scroll', requestFrame, { passive: true });
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('keydown', bypassTitleHold, { capture: true });
+  window.addEventListener('pointerdown', event => {
+    if (event.pointerType !== 'touch') bypassTitleHold();
+  }, { passive: true, capture: true });
+  window.addEventListener('click', event => {
+    if (event.target.closest?.('a[href]')) bypassTitleHold();
+  }, { capture: true });
+  window.addEventListener('hashchange', bypassTitleHold);
+  window.addEventListener('pagehide', bypassTitleHold);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) bypassTitleHold();
+  });
   still.addEventListener('change', syncMotion);
   mobile.addEventListener('change', () => {
     if (ribbon) buildRibbon();
@@ -280,6 +422,7 @@
   });
   run.addEventListener('focusin', event => {
     if (still.matches || run.classList.contains('is-settled') || !event.target.matches('.case-link:focus-visible')) return;
+    bypassTitleHold();
     window.scrollTo({ top: window.scrollY + run.getBoundingClientRect().top + geometry.motionTravel, behavior: 'instant' });
     current = 1;
     paint(current);
