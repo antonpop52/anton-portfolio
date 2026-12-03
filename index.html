@@ -1,43 +1,130 @@
 <!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5f3ed">
-  <meta name="description" content="Антон Попов. Дизайн и разработка сайтов, Telegram-ботов и автоматизаций. Избранные работы и контакты.">
-  <title>Антон Попов · Сайты и Telegram-боты</title>
-  <link rel="icon" href="assets/favicon.svg">
-  <link rel="stylesheet" href="style.css">
-  <script defer src="showcase.js"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#a3ff00"><meta name="description" content="Антон Попов — сайты, Telegram-боты и автоматизации под задачи вашего бизнеса. От первой идеи до работающего проекта.">
+<title>Антон Попов — идею в результат</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="preload" href="assets/coders-crux.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="style.css?v=20261202-clean-hero"><link rel="stylesheet" href="showcase.css?v=20261203-cases"><link rel="stylesheet" href="services-scene.css?v=20261202-smooth-handoff"><script src="app.js?v=20261202-service-tiles" defer></script><script src="showcase.js?v=20261203-title-pause" defer></script><script src="hero-motion.js?v=20261201-mobile" defer></script><script type="module" src="spline-macbook.js?v=20261203-title-pause"></script>
 </head>
-<body id="home">
-  <a class="skip" href="#work">Перейти к проектам</a>
-  <header class="mast">
-    <a class="signature" href="#home" aria-label="Антон Попов, на главную">Антон<i aria-hidden="true"></i>Попов</a>
-    <nav aria-label="Основная навигация"><a href="#work">Работы</a><a href="#about">Обо мне</a><a href="#contact">Написать</a></nav>
-  </header>
-  <main>
-    <section class="intro">
-      <h1>Сайты и<br>Telegram-боты</h1>
-      <p>Я Антон Попов. Продумываю, как будет работать проект, рисую интерфейс и сам пишу код.</p>
-    </section>
-    <section id="work" aria-labelledby="work-title">
-      <div class="section-bar">
-        <h2 id="work-title">Избранные работы</h2>
-        <div class="transport" hidden><span class="position" aria-live="polite"></span><button type="button" data-prev aria-label="Предыдущая работа">←</button><button type="button" data-next aria-label="Следующая работа">→</button></div>
+<body>
+<a class="skip-link" href="#about">Перейти к содержимому</a>
+<header class="site-header">
+<a class="wordmark" href="#home" aria-label="Антон Попов — на главную">ANTON<span class="brand-dot" aria-hidden="true"></span>POPOV</a>
+<nav aria-label="Основная навигация"><a href="#about">Обо мне</a><a href="#services">Что делаю</a><a href="#work">Проекты</a><a href="#contact">Написать </a></nav>
+</header>
+<main>
+<section class="hero" id="home" aria-labelledby="hero-title">
+
+<h1 id="hero-title" aria-label="Идею в результат. Сайты и Telegram-боты. Антон Попов"><span class="pixel-line" data-pixel="ИДЕЮ В">ИДЕЮ В</span><span class="pixel-line" data-pixel="РЕЗУЛЬТАТ">РЕЗУЛЬТАТ</span></h1>
+
+<div class="hero-bottom">
+  <p class="hero-quote">«Ваш бизнес заслуживает большего, чем ссылка на соцсети»</p>
+  <a class="text-link" href="#work">Смотреть проекты</a>
+</div>
+</section>
+<section class="intro" id="about" aria-labelledby="intro-title">
+<h2 id="intro-title" class="intro-title reveal">Обо мне</h2>
+<div class="about-layout">
+  <figure class="about-portrait reveal about-reveal" style="--about-delay: 0ms"><img src="assets/anton-pixel.png" alt="Пиксельная иллюстрация: Антон за работой над сайтом" width="1122" height="1402" loading="lazy"></figure>
+  <div class="intro-bottom">
+    <p class="about-lead reveal about-reveal" style="--about-delay: 80ms">Я Антон. Совмещаю дизайн и программирование.</p>
+    <p class="reveal about-reveal" style="--about-delay: 160ms">Продумываю, как проект выглядит и как им пользоваться. Работаю со структурой, типографикой, интерфейсами и анимацией — и сам воплощаю их в коде.</p>
+    <p class="reveal about-reveal" style="--about-delay: 240ms">Веду проект от первых набросков до запуска: собираю логику, подключаю сервисы и проверяю, как всё работает вместе.</p>
+    <a href="https://t.me/ant0shkaaa" target="_blank" rel="noopener" class="text-link reveal">Обсудить задачу </a>
+  </div>
+</div>
+</section>
+<section class="services" id="services" aria-label="Что я делаю">
+  <div class="services-run">
+    <div class="services-stage">
+      <div class="services-layout">
+        <div class="services-modes">
+          <article class="service-mode" id="service-website" tabindex="-1" data-current>
+            <h2>Сайты</h2>
+            <p>Покажу продукт и помогу клиенту оставить заявку.</p>
+          </article>
+          <article class="service-mode" id="service-telegram" tabindex="-1">
+            <h2>Telegram-боты</h2>
+            <p>Клиент выбирает дату и время и записывается прямо в Telegram.</p>
+          </article>
+          <article class="service-mode" id="service-automation" tabindex="-1">
+            <h2>Автоматизации</h2>
+            <p>Заявка с сайта попадает в CRM, а менеджер получает уведомление.</p>
+          </article>
+          <article class="service-mode" id="service-ai" tabindex="-1">
+            <h2>ИИ-агенты<br>и ассистенты</h2>
+            <p>Ассистент отвечает на вопросы по материалам компании, а агент выполняет действия в подключённых сервисах.</p>
+          </article>
+        </div>
+        <figure class="services-visual" aria-hidden="true">
+          <div class="services-laptop-preview"><img class="services-screen-preview" src="assets/service-leonid.jpg" alt="" decoding="async" loading="lazy"></div>
+        </figure>
       </div>
-      <div class="film" aria-label="Фотоплёнка проектов" tabindex="0">
-        <article><a href="https://t.me/SREZbarbershop_bot"><div class="frame srez"><img class="shop" src="assets/srez-shop.jpg" alt="Барбер за работой"><img class="booking" src="assets/srez-booking.png" alt="Экран выбора услуги в приложении СРЕЗ"></div><h3>СРЕЗ</h3><p>Запись в барбершоп через Telegram</p><span>Открыть бота</span></a></article>
-        <article><a href="demos/sloy/"><div class="frame"><img src="demos/sloy/assets/hero-kitchen.jpg" alt="Кухня мастерской СЛОЙ с островом"></div><h3>СЛОЙ</h3><p>Каталог кухонь и бриф на проект</p><span>Посмотреть сайт</span></a></article>
-        <article><a href="demos/b55/"><div class="frame"><img src="demos/b55/workshop.png" alt="Ремонтная зона автосервиса"></div><h3>B-55</h3><p>Помощник по ценам и расписанию автосервиса</p><span>Попробовать демо</span></a></article>
-        <article><a href="demos/filin/"><div class="frame"><img src="demos/filin/clinic-lounge.webp" loading="lazy" alt="Зона ожидания в стоматологии"></div><h3>Филин</h3><p>Услуги стоматологии и выбор времени приёма</p><span>Посмотреть сайт</span></a></article>
-        <article><a href="https://antonpop52.github.io/leonid-FIT/"><div class="frame"><img src="assets/leonid-gym.jpg" loading="lazy" alt="Тренажёрный зал LEONID"></div><h3>LEONID</h3><p>Учебный сайт фитнес-клуба с выбором абонемента</p><span>Посмотреть сайт</span></a></article>
-        <article><a href="https://andrey-fit.netlify.app/"><div class="frame"><img src="assets/project-andrey.jpg" loading="lazy" alt="Гайд тренера Андрея"></div><h3>Андрей</h3><p>Онлайн-гайд тренера с кейсами и отзывами</p><span>Открыть гайд</span></a></article>
+      <div class="services-curtain" aria-hidden="true"></div>
+    </div>
+  </div>
+</section>
+<section class="showcase" id="work" aria-labelledby="work-title">
+  <div class="showcase-run">
+    <div class="showcase-stage">
+      <h2 class="showcase-title" id="work-title" data-pixel="ИДЕИ СТАЛИ КЕЙСАМИ" aria-label="Идеи стали кейсами">Идеи стали кейсами</h2>
+      <div class="showcase-intro" aria-hidden="true"><span>ИДЕИ СТАЛИ</span><span>КЕЙСАМИ</span></div>
+      <div class="showcase-grid">
+        <article class="case-card">
+          <a class="case-link" href="demos/filin/" target="_blank" rel="noopener" aria-label="Открыть сайт стоматологии Филин">
+            <div class="case-cover"><img src="demos/filin/clinic-lounge.webp" alt="" width="1024" height="763" loading="lazy" decoding="async"></div>
+            <div class="case-label"><h3>Филин</h3><span>Сайт стоматологии</span></div>
+          </a>
+        </article>
+        <article class="case-card">
+          <a class="case-link" href="demos/sloy/" target="_blank" rel="noopener" aria-label="Открыть мебельный сайт СЛОЙ">
+            <div class="case-cover case-cover-sloy"><img src="assets/project-sloy.jpg" alt="СЛОЙ — мебельный сайт с каталогом кухонь и заявкой в три шага" width="1000" height="625" loading="lazy" decoding="async"></div>
+            <div class="case-label"><h3>СЛОЙ</h3><span>Мебельная мастерская</span></div>
+          </a>
+        </article>
+        <article class="case-card">
+          <a class="case-link" href="https://t.me/SREZbarbershop_bot" target="_blank" rel="noopener" aria-label="Открыть бот барбершопа СРЕЗ в Telegram">
+            <div class="case-cover case-cover-srez"><img src="assets/srez-logo.jpg" alt="" width="1024" height="1024" loading="lazy" decoding="async"></div>
+            <div class="case-label"><h3>СРЕЗ</h3><span>Запись в барбершоп через Telegram</span></div>
+          </a>
+        </article>
+        <article class="case-card">
+          <a class="case-link" href="demos/b55/" target="_blank" rel="noopener" aria-label="Открыть ИИ-помощник для автосервиса B-55">
+            <div class="case-cover case-cover-b55"><img src="demos/b55/workshop.png" alt="" width="478" height="320" loading="lazy" decoding="async"></div>
+            <div class="case-label"><h3>B-55</h3><span>ИИ-помощник для автосервиса</span></div>
+          </a>
+        </article>
+        <article class="case-card">
+          <a class="case-link" href="https://antonpop52.github.io/leonid-FIT/" target="_blank" rel="noopener" aria-label="Открыть сайт фитнес-клуба LEONID">
+            <div class="case-cover case-cover-leonid"><img src="assets/project-leonid.jpg" alt="" width="900" height="1050" loading="lazy" decoding="async"></div>
+            <div class="case-label"><h3>LEONID</h3><span>Сайт тренера</span></div>
+          </a>
+        </article>
+        <article class="case-card">
+          <a class="case-link" href="https://andrey-fit.netlify.app/" target="_blank" rel="noopener" aria-label="Открыть сайт тренера Андрея">
+            <div class="case-cover case-cover-andrey"><img src="assets/project-andrey.jpg" alt="" width="900" height="1050" loading="lazy" decoding="async"></div>
+            <div class="case-label"><h3>Андрей</h3><span>Сайт тренера</span></div>
+          </a>
+        </article>
       </div>
-    </section>
-    <section class="note" id="about"><h2>Обо мне</h2><div><p>Работаю над проектом от первых набросков до запуска. Могу собрать сайт с каталогом, запись в Telegram или помощника, который отвечает по материалам компании.</p><p id="services">Если нужна автоматизация, связываю форму с CRM и уведомлениями, чтобы заявку сразу получил менеджер.</p></div></section>
-    <section class="note" id="contact"><h2>Обсудить задачу</h2><div><p>Расскажите, что хотите сделать и к какому сроку.</p><a href="https://t.me/ant0shkaaa">Написать в Telegram</a><div class="other"><a href="mailto:popovanton5463@gmail.com">popovanton5463@gmail.com</a><a href="tel:+79039485277">+7 903 948-52-77</a></div></div></section>
-  </main>
-  <footer>© 2026 Антон Попов <a href="#home">Наверх</a></footer>
-</body>
-</html>
+    </div>
+  </div>
+</section>
+<div class="marquee">
+  <div class="marquee-track">
+    <ul class="marquee-group" aria-label="Услуги и навыки" role="list"><li>UX/UI-дизайн</li><li>Мобильный дизайн</li><li>Прототипирование</li><li>Адаптивная вёрстка</li><li>HTML/CSS</li><li>JavaScript</li><li>Веб-разработка</li><li>Веб-анимация</li><li>Лендинги</li><li>Сайты услуг</li><li>Telegram-боты</li><li>Боты для записи</li><li>Онлайн-запись</li><li>Сбор заявок</li><li>ИИ-агенты</li><li>ИИ-ассистенты</li><li>Автоматизация</li><li>Интеграции</li><li>Связка сервисов</li><li>Интеграции с CRM</li></ul>
+    <ul class="marquee-group" aria-hidden="true"><li>UX/UI-дизайн</li><li>Мобильный дизайн</li><li>Прототипирование</li><li>Адаптивная вёрстка</li><li>HTML/CSS</li><li>JavaScript</li><li>Веб-разработка</li><li>Веб-анимация</li><li>Лендинги</li><li>Сайты услуг</li><li>Telegram-боты</li><li>Боты для записи</li><li>Онлайн-запись</li><li>Сбор заявок</li><li>ИИ-агенты</li><li>ИИ-ассистенты</li><li>Автоматизация</li><li>Интеграции</li><li>Связка сервисов</li><li>Интеграции с CRM</li></ul>
+  </div>
+</div>
+<section class="contact" id="contact" aria-labelledby="contact-title">
+<div class="contact-top"><div class="contact-headline"><h2 id="contact-title" aria-label="Есть идея? Пиши."><span class="pixel-line" data-pixel="ЕСТЬ ИДЕЯ?">ЕСТЬ ИДЕЯ?</span><span class="pixel-line" data-pixel="ПИШИ.">ПИШИ.</span></h2></div><div class="contact-intro"><p>Расскажите, что хотите сделать и к какому сроку.</p><a class="text-link contact-cta" href="https://t.me/ant0shkaaa" target="_blank" rel="noopener">Обсудить задачу</a></div></div>
+<div class="contact-details">
+  <h3>Другие способы связи</h3>
+  <a href="tel:+79039485277">+7 903 948-52-77</a>
+  <a href="mailto:popovanton5463@gmail.com">popovanton5463@gmail.com</a>
+</div>
+</section>
+</main>
+<footer><span>© 2026 Антон Попов</span><span>Сайты. Боты. ИИ.</span><a href="#home">Наверх </a></footer>
+</body></html>
