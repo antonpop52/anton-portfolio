@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ru">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>ProFit — фитнес и бассейн в Петербурге</title
+  ><link rel="stylesheet" href="style.css" />
+  <body id="top">
+    <header>
+      <a class="logo" href="#top">ProFit</a>
+      <nav>
+        <a href="#clubs">Клубы</a><a href="#plans">Тарифы</a
+        ><a href="#pool">Бассейн</a><a href="#week">Расписание</a
+        ><a href="#sale">Акции</a>
+      </nav>
+      <a class="btn" href="#clubs">Выбрать клуб ↗</a
+      ><button id="menu" aria-label="Меню" aria-expanded="false">☰</button>
+    </header>
+    <main>
+      <div class="hero">
+        <div id="photo"></div>
+        <div class="copy" aria-live="polite">
+          <h1></h1>
+          <p></p>
+          <a class="btn red"></a>
+        </div>
+        <div class="controls">
+          <span></span><button aria-label="Назад">←</button
+          ><button aria-label="Далее">→</button>
+        </div>
+      </div>
+      <section>
+        <h2>Внутри ProFit</h2>
+        <div class="grid" id="zones"></div>
+      </section>
+      <section id="plans">
+        <h2>Тарифы</h2>
+        <div class="grid" id="prices"></div>
+      </section>
+      <section id="pool">
+        <h2>Пространство клуба</h2>
+        <div class="tabs" id="tour"></div>
+        <div class="feature">
+          <div id="scene"></div>
+          <article>
+            <h3></h3>
+            <p></p>
+            <a class="btn red" href="#plans">К тарифам →</a>
+          </article>
+        </div>
+      </section>
+      <section id="week">
+        <h2>Расписание</h2>
+        <p>Групповые занятия во всех клубах · Время московское</p>
+        <div class="tabs" id="days"></div>
+        <div id="classes"></div>
+      </section>
+      <section id="sale">
+        <h2>Акции</h2>
+        <div class="grid">
+          <article class="friends">
+            <h3>Вдвоём<br />выгоднее</h3>
+            <p>
+              Оформите две подписки вместе и получите по 14 дополнительных дней.
+            </p>
+            <button class="btn red" data-book="Вдвоём выгоднее">
+              Выбрать акцию →
+            </button>
+          </article>
+          <article class="red">
+            <h3>−20%<br />студентам</h3>
+            <p>
+              Первые три месяца на START по 1 992 ₽. Покажи студенческий в
+              клубе.
+            </p>
+            <button class="btn" data-book="Студенческий START">
+              Выбрать акцию →
+            </button>
+          </article>
+        </div>
+      </section>
+      <section class="app">
+        <div>
+          <h2>ProFit в телефоне</h2>
+          <p>
+            Планируй неделю, следи за загрузкой зала и открывай турникет с
+            телефона.
+          </p>
+          <a href="#week" class="btn red">Смотреть расписание →</a>
+        </div>
+        <div class="phone">
+          <b class="logo">ProFit</b>
+          <p>Сегодня, 18:30</p>
+          <h3>Пилатес</h3>
+          <hr />
+          Загрузка клуба · 42%<progress value="42" max="100"></progress>
+          <p>Моя карта　 FLOW</p>
+        </div>
+      </section>
+      <section id="clubs">
+        <h2>Клубы Петербурга</h2>
+        <div class="split">
+          <div id="stations"></div>
+          <div id="place"></div>
+        </div>
+      </section>
+      <section>
+        <h2>Вопросы и ответы</h2>
+        <div id="faq"></div>
+      </section>
+      <section class="red last">
+        <h2>Первый визит за 0 ₽</h2>
+        <p>Попробуй зал, бассейн и SPA в течение одного дня по тарифу FLOW.</p>
+        <button class="btn" data-book="Гостевой визит">Записаться →</button>
+      </section>
+    </main>
+    <footer>
+      <a href="#top" class="logo">ProFit</a
+      ><small>Концепт для портфолио · Клубы и цены вымышлены</small
+      ><a href="../../">К портфолио ↗</a>
+    </footer>
+    <dialog>
+      <button id="close" aria-label="Закрыть">×</button>
+      <h3>Твой визит</h3>
+      <p id="choice"></p>
+      <form>
+        <label>Клуб<select id="club"></select></label
+        ><label>Дата визита<input type="date" required id="date" /></label
+        ><label
+          >Имя<input required pattern=".*\S.*" placeholder="Алексей" /></label
+        ><label
+          >Телефон<input
+            type="tel"
+            placeholder="+7 999 123 45 67"
+            required /></label
+        ><small>Демоформа. Данные никуда не отправляются.</small
+        ><button class="btn red">Проверить заявку →</button>
+      </form>
+      <p id="result"></p>
+    </dialog>
+    <script src="app.js"></script>
+  </body>
+</html>
