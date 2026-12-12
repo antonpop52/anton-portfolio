@@ -265,7 +265,7 @@ h3 {
   background-position: 99% 100%;
 }
 .p3 {
-  background: url(gym.webp) center/cover;
+  background: url(cardio.webp) center/cover;
 }
 .p4 {
   background: url(group.webp) center/cover;
@@ -389,6 +389,39 @@ summary,
 .app h2 {
   margin-left: 0;
 }
+#stations button {
+  padding: 23px 1%;
+  border-top: 1px solid #ccc;
+}
+.row b,
+summary,
+#stations button {
+  font-size: clamp(18px, 1.7vw, 32px);
+  font-weight: bold;
+}
+.row b {
+  flex: 1;
+}
+.row button,
+#stations .active {
+  color: #c92012;
+  font-weight: bold;
+}
+.friends {
+  grid-column: span 2;
+  color: white;
+  background:
+    linear-gradient(90deg, #000d, transparent),
+    url(group.webp) center/cover;
+  text-shadow: 0 1px 5px black;
+}
+.app {
+  justify-content: space-around;
+  padding-bottom: 0;
+}
+.app h2 {
+  margin-left: 0;
+}
 .phone {
   background: white;
   color: black;
@@ -409,10 +442,20 @@ progress {
   width: 95%;
 }
 #place {
-  background:
-    linear-gradient(90deg, #000d, #0004),
-    url(gym.webp) center/cover;
+  isolation: isolate;
+  position: relative;
+  background: #111;
   color: white;
+}
+#place:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, #000e, #0009 55%, #0002),
+    var(--club) center/cover;
+  filter: grayscale(0.85);
 }
 summary {
   cursor: pointer;
@@ -611,5 +654,291 @@ form .btn {
   }
   * {
     transition: none !important;
+  }
+}
+h1 {
+  line-height: 1.09;
+}
+.controls {
+  gap: 2px;
+}
+.controls span {
+  margin-right: 10px;
+}
+.controls button,
+.controls button:hover {
+  width: 34px;
+  height: 44px;
+  background: transparent;
+  border: 0;
+  padding: 0 3px;
+}
+.controls button:after {
+  content: "";
+  display: block;
+  background: #fff9;
+  height: 5px;
+  border-radius: 4px;
+  transition: 0.3s;
+}
+.controls button[aria-pressed="true"]:after,
+.controls button:hover:after {
+  background: var(--r);
+  transform: scaleY(1.45);
+}
+.last.red,
+#prices .red,
+#sale .red:not(button) {
+  background: #cc2013;
+  color: white;
+}
+.last {
+  margin-bottom: 16px;
+  position: relative;
+  isolation: isolate;
+}
+.last:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, #c51b10 35%, transparent 86%),
+    url(lift.webp) right 52%/65% auto no-repeat;
+  mix-blend-mode: luminosity;
+  opacity: 0.63;
+}
+.last .btn:hover,
+.red .btn:hover {
+  background: #333;
+}
+footer {
+  display: grid;
+  grid-template-columns: 1.6fr repeat(3, 1fr);
+  align-items: start;
+  background: #101010;
+  color: white;
+  border-radius: 24px;
+  padding: 4%;
+  margin-bottom: 16px;
+  font-weight: 400;
+  gap: 32px 16px;
+}
+footer div {
+  display: grid;
+  justify-items: start;
+  gap: 11px;
+}
+footer b {
+  color: #aaa;
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+footer .logo {
+  font-size: clamp(35px, 5vw, 86px);
+}
+footer p {
+  margin: 8px 0;
+  color: #ccc;
+}
+.base {
+  grid-column: 1/-1;
+  border-top: 1px solid #444;
+  padding-top: 24px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+}
+.app {
+  background:
+    radial-gradient(ellipse at 75% 100%, #6a1713, transparent 50%), #141414;
+  padding: 50px 5% 0;
+  gap: 28px;
+}
+.app > div:first-child {
+  padding-bottom: 42px;
+}
+.stores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 30px;
+}
+.stores button {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  background: black;
+  border: 1px solid #888;
+  border-radius: 10px;
+  font-size: 20px;
+  line-height: 1.15;
+  padding: 9px 14px;
+  gap: 9px;
+  color: white;
+  cursor: not-allowed;
+}
+.stores svg {
+  width: 27px;
+  fill: white;
+}
+.stores small {
+  display: block;
+  font-size: 11px;
+}
+.notice {
+  font-size: 14px;
+  color: #ddd;
+}
+.phone {
+  flex: none;
+  position: relative;
+  width: min(290px, 96%);
+  margin: 0;
+  padding: 8px;
+  border-radius: 45px 45px 0 0;
+  background: #050505;
+  color: #111;
+  box-shadow:
+    0 0 0 2px #aaa,
+    0 0 0 4px #434343,
+    0 0 0 5px #ccc,
+    -19px 12px 35px #0009;
+  transform: rotate(5deg) translateY(14px);
+  font-size: 14px;
+}
+.status {
+  background: #f6f6f6;
+  border-radius: 36px 36px 0 0;
+  padding: 12px 21px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font: bold 12px Arial;
+}
+.status i {
+  width: 79px;
+  height: 22px;
+  border-radius: 20px;
+  background: radial-gradient(circle at 87% 50%, #263148 2px, #030303 5px);
+}
+.screen {
+  background: #f6f6f6;
+  padding: 6px 14px 22px;
+}
+.screen .logo {
+  font-size: 24px;
+}
+.screen strong {
+  float: right;
+  background: #ddd;
+  border-radius: 50%;
+  padding: 7px;
+  font-size: 11px;
+}
+.pass,
+.meter,
+.lesson {
+  margin: 16px 0;
+  padding: 14px;
+  border-radius: 16px;
+  background: white;
+}
+.pass {
+  background: linear-gradient(
+    120deg,
+    #151515 60%,
+    #df2316 60% 66%,
+    black 66% 70%,
+    #df2316 70% 76%,
+    #111 76%
+  );
+  color: white;
+}
+.pass h3 {
+  font-size: 23px;
+  margin: 9px 0 20px;
+}
+.pass div {
+  text-align: center;
+  background: white;
+  color: black;
+  border-radius: 8px;
+  padding: 7px;
+  font-weight: bold;
+  font-size: 12px;
+}
+.meter progress {
+  width: 100%;
+  accent-color: var(--r);
+  display: block;
+  margin-top: 7px;
+}
+.lesson {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 10px 0;
+}
+.lesson i {
+  height: 46px;
+  width: 46px;
+  background: url(group.webp) center/cover;
+  border-radius: 10px;
+}
+@media (max-width: 960px) {
+  footer {
+    grid-template-columns: 1fr 1fr;
+  }
+  .app h2 {
+    font-size: 38px;
+  }
+}
+@media (max-width: 740px) {
+  .phone {
+    margin: auto;
+    transform: rotate(3deg) translateY(14px);
+  }
+  .app {
+    padding: 28px 20px 0;
+  }
+  .app > div:first-child {
+    padding-bottom: 14px;
+  }
+  .stores button {
+    font-size: 15px;
+    padding: 7px;
+    gap: 5px;
+  }
+  .stores svg {
+    width: 20px;
+  }
+  .stores {
+    gap: 6px;
+  }
+  .last:before {
+    background-size: cover;
+    opacity: 0.22;
+  }
+  footer {
+    font-size: 13px;
+    padding: 24px 16px;
+    gap: 26px 8px;
+  }
+  footer div:first-child,
+  footer div:nth-child(4) {
+    grid-column: 1/-1;
+  }
+  footer p br {
+    display: none;
+  }
+  footer p br + * {
+    margin-left: 4px;
+  }
+  .controls {
+    top: 4px;
+  }
+  .controls button {
+    width: 28px;
   }
 }

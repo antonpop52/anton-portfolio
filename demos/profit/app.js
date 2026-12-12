@@ -9,7 +9,7 @@ nav.onclick = () => {
 };
 const slides = [
   [
-    "Из зала<br>в бассейн",
+    "Держи<br>свой темп",
     "Фитнес и бассейн от 3 490 ₽ в месяц",
     "Смотреть тарифы",
     "#plans",
@@ -41,12 +41,27 @@ function show(n) {
     : "";
   $("h1").innerHTML = title;
   $(".copy p").textContent = sub;
-  $(".copy a").textContent = label + "　→";
+  $(".copy a").textContent = label;
   $(".copy a").href = url;
   $(".controls span").textContent = "0" + (slide + 1) + " / 03";
+
+  document.querySelectorAll(".controls button").forEach((btn, i) => {
+    btn.setAttribute("aria-pressed", i === slide);
+    btn.onclick = () => show(i);
+  });
+  fade(photo);
+  fade($(".copy"));
 }
-$(".controls button").onclick = () => show(slide - 1);
-$(".controls button:last-child").onclick = () => show(slide + 1);
+function fade(node) {
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+    node.animate(
+      [
+        { opacity: 0.4, translate: "0 6px" },
+        { opacity: 1, translate: "0 0" },
+      ],
+      { duration: 380, easing: "ease-out" },
+    );
+}
 let start;
 $(".hero").ontouchstart = (e) => (start = e.touches[0].clientX);
 $(".hero").ontouchend = (e) => {
@@ -87,6 +102,7 @@ tabs(
   "#tour",
   areas,
   (i) => {
+    fade($("#scene"));
     $("#scene").className = "p" + i;
     $(".feature h3").textContent = areas[i];
     $(".feature p").textContent = descriptions[i];
@@ -101,7 +117,7 @@ $("#zones").innerHTML = areas
       i +
       '"></span><strong>' +
       a +
-      " <span>↗</span></strong><small>" +
+      "</strong><small>" +
       (i ? "FLOW и MAX" : "На всех тарифах") +
       "</small></a>",
   )
@@ -164,7 +180,7 @@ $("#prices").innerHTML = plans
       price +
       ' ₽ в месяц">Выбрать ' +
       name +
-      " →</button></article>",
+      "</button></article>",
   )
   .join("");
 const today = new Date(
@@ -220,7 +236,7 @@ tabs(
               name +
               " · " +
               t +
-              '">Запись ↗</button>') +
+              '">Запись</button>') +
           "</div>"
         );
       })
@@ -238,6 +254,11 @@ const clubs = [
 $("#club").innerHTML = clubs.map((c) => "<option>" + c + "</option>").join("");
 tabs("#stations", clubs, (i) => {
   $("#club").selectedIndex = i;
+  $("#place").style.setProperty(
+    "--club",
+    "url(" + (i ? "club" + i : "gym") + ".webp)",
+  );
+  fade($("#place"));
   $("#place").innerHTML =
     "<h3>ProFit<br>" +
     clubs[i] +
@@ -245,7 +266,7 @@ tabs("#stations", clubs, (i) => {
     [4, 6, 3, 7, 5][i] +
     ' мин от метро<br>Ежедневно с 06:00 до 00:00<br>Бассейн до 23:00</p><p><a target="_blank" rel="noopener" href="https://yandex.ru/maps/2/saint-petersburg/search/' +
     encodeURIComponent("метро " + clubs[i] + " Санкт-Петербург") +
-    '/">Станция на карте ↗</a></p><button class="btn red" data-book="Гостевой визит">Попробовать бесплатно →</button>';
+    '/">Станция на карте</a></p><button class="btn red" data-book="Гостевой визит">Попробовать бесплатно</button>';
 });
 $("#faq").innerHTML = [
   [
@@ -311,3 +332,17 @@ modal.onclose = () => {
   phone.setCustomValidity("");
   $('input[placeholder="Алексей"]').value = "";
 };
+
+if ("IntersectionObserver" in window) {
+  const observer = new IntersectionObserver((entries) =>
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        fade(entry.target);
+        observer.unobserve(entry.target);
+      }
+    }),
+  );
+  document
+    .querySelectorAll("main section,footer")
+    .forEach((section) => observer.observe(section));
+}
